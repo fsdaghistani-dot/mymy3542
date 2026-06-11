@@ -1,0 +1,396 @@
+/* ═══════════════════════════════════════════════════════════════
+   print.css — تنسيق طباعة موحّد لكل المطبوعات
+   ابتكارات الشرق | EAST INNOVATIONS
+   ───────────────────────────────────────────────────────────────
+   يُستخدم داخل نوافذ الطباعة المنفصلة التي يفتحها:
+   • الفاتورة الرسمية   (index.html)
+   • كشف تفاصيل القص   (cut-enhancements.js)
+   • تقرير المخزون     (Stock.html)
+   هوية موحّدة: أخضر #1b5e32 · ذهبي #c8960c · حبر #1a2620
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── متغيّرات الهوية ── */
+:root {
+  --pr-green: #1b5e32;
+  --pr-green-dark: #16502a;
+  --pr-gold: #c8960c;
+  --pr-ink: #1a2620;
+  --pr-muted: #5a6b61;
+  --pr-line: #dde7e1;
+  --pr-line-soft: #e8f0eb;
+  --pr-zebra: #f7faf8;
+  --pr-band: #f1f7f3;
+  --pr-danger: #ba1a1a;
+  --pr-warn: #7d5700;
+}
+
+/* ── أساس الصفحة ── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: #fff;
+  color: var(--pr-ink);
+  font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  direction: rtl;
+  font-size: 12.5px;
+  line-height: 1.65;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body { padding: 22px 24px; }
+
+/* ═══════════════════════════════════════════════
+   1) الترويسة الموحّدة — الهوية + عنوان المستند
+   ═══════════════════════════════════════════════ */
+.pr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 3px solid var(--pr-green);
+}
+.pr-brand-name {
+  font-size: 24px;
+  font-weight: 900;
+  color: #0e2c17;
+  letter-spacing: .01em;
+  line-height: 1.1;
+}
+.pr-brand-en {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .28em;
+  color: var(--pr-gold);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.pr-brand-meta {
+  font-size: 10.5px;
+  color: var(--pr-muted);
+  margin-top: 6px;
+}
+.pr-doc {
+  text-align: center;
+}
+.pr-doc-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--pr-green);
+}
+.pr-doc-sub {
+  font-size: 11px;
+  color: var(--pr-muted);
+  margin-top: 3px;
+}
+.pr-meta {
+  text-align: left;
+  font-size: 11px;
+  color: var(--pr-muted);
+  line-height: 1.9;
+}
+.pr-meta strong { color: var(--pr-green); }
+
+/* ═══════════════════════════════════════════════
+   2) شريط العميل / المعلومات
+   ═══════════════════════════════════════════════ */
+.pr-client-bar {
+  background: var(--pr-band);
+  border: 1px solid #cdddd3;
+  border-radius: 8px;
+  padding: 9px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.pr-client-bar strong { color: var(--pr-green); }
+
+/* ═══════════════════════════════════════════════
+   3) بطاقات الإحصاء (تقرير المخزون / القص)
+   ═══════════════════════════════════════════════ */
+.pr-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.pr-stat {
+  border: 1px solid var(--pr-line);
+  border-top: 3px solid var(--pr-green);
+  border-radius: 8px;
+  padding: 11px 14px;
+  text-align: center;
+  background: var(--pr-zebra);
+}
+.pr-stat .v { font-size: 20px; font-weight: 900; color: var(--pr-green); }
+.pr-stat .l { font-size: 11px; color: var(--pr-muted); margin-top: 3px; }
+.pr-stat--gold   { border-top-color: var(--pr-gold); }
+.pr-stat--gold   .v { color: var(--pr-gold); }
+.pr-stat--warn   { border-top-color: var(--pr-warn); }
+.pr-stat--warn   .v { color: var(--pr-warn); }
+.pr-stat--danger { border-top-color: var(--pr-danger); }
+.pr-stat--danger .v { color: var(--pr-danger); }
+
+/* ═══════════════════════════════════════════════
+   4) الجداول الموحّدة
+   ═══════════════════════════════════════════════ */
+table { width: 100%; border-collapse: collapse; }
+
+th {
+  background: var(--pr-green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 8px 10px;
+  text-align: center;
+  border: 1px solid var(--pr-green-dark);
+}
+td {
+  padding: 7px 10px;
+  text-align: center;
+  border: 1px solid var(--pr-line);
+  font-size: 12px;
+}
+tbody tr:nth-child(even) td { background: var(--pr-zebra); }
+tr { page-break-inside: avoid; break-inside: avoid; }
+
+/* خلية الكود */
+td.code, .pr-code {
+  font-family: 'Courier New', monospace;
+  background: var(--pr-line-soft);
+  font-weight: 700;
+  color: var(--pr-green);
+  border-radius: 4px;
+}
+/* خلية الأرقام / القيم */
+td.num { font-weight: 600; color: var(--pr-warn); }
+
+/* شارات الحالة */
+.pr-badge {
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-block;
+}
+.pr-badge--ok     { background: #d4edda; color: #0d7a45; }
+.pr-badge--low    { background: #ffeeba; color: var(--pr-warn); }
+.pr-badge--empty  { background: #ffdad6; color: var(--pr-danger); }
+
+/* ═══════════════════════════════════════════════
+   5) أقسام نوع النافذة (تقرير المخزون)
+   ═══════════════════════════════════════════════ */
+.pr-section {
+  margin-bottom: 22px;
+  page-break-inside: avoid;
+  border: 1px solid var(--pr-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.pr-section-head {
+  background: linear-gradient(135deg, var(--pr-green), #2d7a4f);
+  color: #fff;
+  padding: 9px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pr-section-head .t { font-size: 15px; font-weight: 700; }
+.pr-section-head .d { font-size: 11.5px; opacity: .85; }
+.pr-section-head .badge {
+  background: rgba(255,255,255,.2);
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 11.5px;
+}
+.pr-section table { border-radius: 0; }
+.pr-section table th { border-top: none; }
+.pr-section-foot {
+  background: var(--pr-band);
+  padding: 7px 16px;
+  font-size: 12px;
+  color: #3f5246;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--pr-line);
+}
+.pr-section-foot strong { color: var(--pr-green); }
+
+/* ═══════════════════════════════════════════════
+   6) الإجماليات (الفاتورة / القص)
+   ═══════════════════════════════════════════════ */
+.pr-totals-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  page-break-inside: avoid;
+}
+.pr-totals {
+  min-width: 280px;
+  border: 1px solid #cdddd3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pr-trow {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--pr-line);
+}
+.pr-trow:last-child { border-bottom: none; }
+.pr-trow strong { color: var(--pr-green); }
+.pr-trow--grand {
+  background: #fff;
+  color: #000;
+  border: 2px solid var(--pr-line);
+  font-size: 14px;
+  font-weight: 800;
+}
+.pr-trow--grand strong { color: #000; font-size: 16px; }
+
+/* ═══════════════════════════════════════════════
+   7) الملاحظات والشروط (الفاتورة)
+   ═══════════════════════════════════════════════ */
+.pr-notes {
+  margin-top: 18px;
+  page-break-inside: avoid;
+  font-size: 11.5px;
+}
+.pr-notes-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--pr-green);
+  border-right: 4px solid var(--pr-green);
+  padding-right: 10px;
+  margin-bottom: 8px;
+}
+.pr-notes ul { margin: 0 18px 0 0; line-height: 1.9; }
+.pr-notes li { margin-bottom: 3px; color: #36473d; }
+.pr-terms {
+  margin-top: 10px;
+  background: var(--pr-zebra);
+  border: 1px solid var(--pr-line);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+.pr-terms strong { color: var(--pr-green); }
+.pr-statement {
+  margin-top: 14px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--pr-green);
+  line-height: 2;
+}
+
+/* ═══════════════════════════════════════════════
+   8) التذييل الموحّد
+   ═══════════════════════════════════════════════ */
+.pr-footer {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 10px;
+  color: #8a9a90;
+  padding-top: 10px;
+  border-top: 1px solid var(--pr-line);
+}
+
+/* ═══════════════════════════════════════════════
+   توافق مع كلاسات الفاتورة القائمة (.invoice-panel__*)
+   حتى تعمل الترويسة الموحّدة دون تغيير HTML الفاتورة
+   ═══════════════════════════════════════════════ */
+.invoice-panel__top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding-bottom: 14px; margin-bottom: 16px; border-bottom: 3px solid var(--pr-green);
+}
+.invoice-panel__brand-title { font-size: 24px; font-weight: 900; color: #0e2c17; }
+.invoice-panel__brand-subtitle { font-size: 10px; font-weight: 800; letter-spacing: .28em; color: var(--pr-gold); text-transform: uppercase; margin-top: 2px; }
+.invoice-panel__brand-meta { font-size: 10.5px; color: var(--pr-muted); margin-top: 6px; }
+.invoice-panel__meta { text-align: left; font-size: 11.5px; line-height: 1.9; }
+.invoice-panel__meta strong { color: var(--pr-green); }
+.invoice-summary-box { background: var(--pr-band); border: 1px solid #cdddd3; border-radius: 8px; padding: 9px 16px; margin-bottom: 16px; font-size: 12.5px; }
+.invoice-summary-box strong { color: var(--pr-green); }
+.invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 12px; }
+.invoice-table th { background: #fff; color: #000; padding: 8px 10px; border: 1px solid var(--pr-line); font-size: 11.5px; }
+.invoice-table td { padding: 7px 10px; border: 1px solid var(--pr-line); }
+.invoice-table tbody tr:nth-child(even) td { background: var(--pr-zebra); }
+.invoice-table td:nth-child(2) { text-align: right; }
+.invoice-panel__totals { display: flex; justify-content: flex-end; margin-top: 14px; page-break-inside: avoid; }
+.invoice-panel__totals-list { min-width: 280px; }
+.invoice-panel__totals-list > div { display: flex; justify-content: space-between; padding: 6px 14px; font-size: 12.5px; border-bottom: 1px solid var(--pr-line-soft); }
+.invoice-panel__totals-list strong { color: var(--pr-green); }
+.invoice-panel__grand { display: flex; justify-content: space-between; align-items: center; min-width: 280px; background: #fff; color: #000; border: 2px solid var(--pr-line); padding: 10px 14px; border-radius: 8px; margin-top: 6px; font-weight: 800; font-size: 14px; }
+.invoice-panel__grand strong { color: #000; font-size: 16px; }
+.invoice-panel__iban { margin-top: 10px; font-size: 11.5px; background: #fff8eb; border: 1px solid #f3d19c; padding: 7px 14px; border-radius: 8px; text-align: center; }
+.invoice-panel__notes { margin-top: 18px; page-break-inside: avoid; font-size: 11.5px; }
+.invoice-panel__notes-title { font-size: 13px; font-weight: 800; color: var(--pr-green); border-right: 4px solid var(--pr-green); padding-right: 10px; margin-bottom: 8px; }
+.invoice-panel__notes ul { margin: 0 18px 0 0; line-height: 1.9; }
+.invoice-panel__notes li { margin-bottom: 3px; color: #36473d; }
+.invoice-panel__payment-terms { margin-top: 10px; background: var(--pr-zebra); border: 1px solid var(--pr-line); border-radius: 8px; padding: 8px 14px; }
+.invoice-panel__payment-terms strong { color: var(--pr-green); }
+.invoice-panel__statement { margin-top: 14px; text-align: center; font-weight: 700; color: var(--pr-green); line-height: 2; }
+.invoice-panel__footer { margin-top: 18px; text-align: center; font-size: 10px; color: #8a9a90; padding-top: 10px; border-top: 1px solid var(--pr-line); }
+.invoice-panel__header, .inv-edit-hint { display: none !important; }
+
+/* إخفاء عناصر التحكم في كل المطبوعات */
+button, .button, [contenteditable] { outline: none !important; }
+[contenteditable] { background: transparent !important; border: none !important; }
+
+/* ═══════════════════════════════════════════════
+   توافق مع كلاسات بطاقات القص (.cut-card) من cut-enhancements.js
+   كي تظهر بنفس هوية print.css الموحّدة
+   ═══════════════════════════════════════════════ */
+.cut-card {
+  border: 1px solid var(--pr-line);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.cut-card__header {
+  background: linear-gradient(135deg, var(--pr-green), #2d7a4f);
+  color: #fff;
+  padding: 10px 16px;
+}
+.cut-card__header strong { font-size: 14px; display: block; margin-top: 4px; }
+.cut-card__badge {
+  background: rgba(255,255,255,.22);
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-block;
+}
+.cut-card__meta { font-size: 11.5px; opacity: .92; margin-top: 4px; line-height: 1.7; }
+.cut-card__meta strong { color: #f5d470; }
+.cut-table { width: 100%; border-collapse: collapse; margin: 0; }
+.cut-table th { background: var(--pr-line-soft); color: var(--pr-green); padding: 7px 10px; border: 1px solid var(--pr-line); font-size: 11.5px; }
+.cut-table td { padding: 6px 10px; border: 1px solid var(--pr-line); font-size: 12px; text-align: center; }
+.cut-table tr:nth-child(even) td { background: var(--pr-zebra); }
+.cut-table td.code { font-family: 'Courier New', monospace; background: var(--pr-line-soft); font-weight: 700; color: var(--pr-green); }
+.cut-table td.num { font-weight: 600; color: var(--pr-warn); }
+.cut-card__footer {
+  background: var(--pr-band);
+  padding: 7px 16px;
+  font-size: 12px;
+  color: #3f5246;
+  border-top: 1px solid var(--pr-line);
+}
+.cut-card__footer strong { color: var(--pr-green); }
+.cut-empty-msg { text-align: center; color: var(--pr-muted); padding: 24px; }
+
+/* ═══════════════════════════════════════════════
+   إعدادات الصفحة
+   ═══════════════════════════════════════════════ */
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  body { padding: 0; }
+  .pr-section, .pr-totals-wrap, .pr-notes, .pr-terms, .pr-statement,
+  .invoice-panel__notes, .invoice-panel__totals, .invoice-panel__payment-terms,
+  tr { page-break-inside: avoid; break-inside: avoid; }
+  thead { display: table-header-group; }
+}

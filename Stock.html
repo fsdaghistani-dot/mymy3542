@@ -1,0 +1,1900 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="manifest.json">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8F8F5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ابتكارات الشرق">
+  <link rel="apple-touch-icon" href="assets/logo-mark.svg">
+  <title>ابتكارات الشرق | إدارة مخزون العواد والأسعار</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+
+
+<script>
+/* ── Global Error Handler ── */
+(function () {
+  'use strict';
+  var TOAST_ID = 'global-error-toast';
+  function showErrorToast(msg) {
+    var existing = document.getElementById(TOAST_ID);
+    if (existing) existing.remove();
+    var toast = document.createElement('div');
+    toast.id = TOAST_ID;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.style.cssText = [
+      'position:fixed','bottom:24px','inset-inline-start:24px',
+      'z-index:99999','max-width:360px','width:calc(100vw - 48px)',
+      'background:#ba1a1a','color:#fff',
+      'padding:14px 18px','border-radius:12px',
+      'box-shadow:0 4px 24px rgba(0,0,0,.28)',
+      'font-family:inherit','font-size:.875rem','line-height:1.5',
+      'display:flex','align-items:flex-start','gap:10px',
+      'animation:_slideUp .25s ease'
+    ].join(';');
+    var icon = document.createElement('span');
+    icon.textContent = '⚠'; icon.style.cssText = 'font-size:1.15rem;flex-shrink:0;margin-top:1px';
+    var text = document.createElement('span');
+    text.textContent = msg || 'حدث خطأ غير متوقع. يُرجى تحديث الصفحة.';
+    var close = document.createElement('button');
+    close.textContent = '×'; close.setAttribute('aria-label','إغلاق');
+    close.style.cssText = 'margin-inline-start:auto;background:transparent;border:none;color:inherit;font-size:1.25rem;cursor:pointer;line-height:1;padding:0 0 0 6px;flex-shrink:0';
+    close.onclick = function () { toast.remove(); };
+    toast.appendChild(icon); toast.appendChild(text); toast.appendChild(close);
+    if (!document.getElementById('_errKf')) {
+      var kf = document.createElement('style'); kf.id = '_errKf';
+      kf.textContent = '@keyframes _slideUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}';
+      document.head.appendChild(kf);
+    }
+    (document.body || document.documentElement).appendChild(toast);
+    setTimeout(function () { if (toast.parentNode) toast.remove(); }, 8000);
+  }
+  function logError(source, msg, extra) {
+    try {
+      var entry = { t: new Date().toISOString(), source: source, msg: String(msg).slice(0,500), extra: extra||null, url: location.href };
+      var key = 'ei_err_log'; var log = [];
+      try { log = JSON.parse(sessionStorage.getItem(key) || '[]'); } catch(e){}
+      log.push(entry); if (log.length > 50) log = log.slice(-50);
+      sessionStorage.setItem(key, JSON.stringify(log));
+    } catch(e) {}
+  }
+  window.onerror = function (msg, src, line, col, err) {
+    var label = err && err.name ? err.name : 'Error';
+    logError('window.onerror', label + ': ' + msg, { src: src, line: line, col: col });
+    showErrorToast(); return false;
+  };
+  window.addEventListener('unhandledrejection', function (e) {
+    var reason = e.reason;
+    var msg = reason instanceof Error ? reason.name + ': ' + reason.message : String(reason).slice(0,300);
+    logError('unhandledrejection', msg, null); showErrorToast();
+  });
+})();
+</script>
+  <link rel="stylesheet" href="assets/css/stock-page.css">
+  <link rel="stylesheet" href="assets/css/stock-v2.css?v=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+/* ── Footer FX styles ─────────────────────────────── */
+.fx {
+  font-family: 'Tajawal', sans-serif;
+  direction: rtl;
+  width: 100%;
+  background: #ffffff;
+  color: #1a1a18;
+  overflow: hidden;
+  position: relative;
+  border-top: 1px solid rgba(0,0,0,0.07);
+}
+
+/* 4-column grid: brand | col1 | col2 | col3 */
+.fx-hero {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  align-items: start;
+  padding: 1.4rem 1.75rem 1.2rem;
+  gap: 0 0.75rem;
+}
+
+.fx-brand {
+  padding: 0 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.fx-logo-row { display: flex; align-items: center; gap: 11px; margin-bottom: 0.4rem; }
+.fx-logo-img:hover { transform: scale(1.08); filter: drop-shadow(0 4px 10px rgba(245,184,0,0.5)) drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
+
+.fx-name-ar { font-size: 18px; font-weight: 900; color: #0e1c0b; letter-spacing: 0.01em; line-height: 1.1; text-shadow: 0 1px 0 rgba(255,255,255,0.8); }
+.fx-name-en { font-size: 8px; font-weight: 800; letter-spacing: 0.26em; color: #C8960C; text-transform: uppercase; margin-top: 3px; text-shadow: 0 0 8px rgba(200,150,12,0.4); }
+.fx-desc { font-size: 11.5px; font-weight: 300; line-height: 1.7; color: #6b6b62; margin: 0; }
+
+.fx-subscribe { display: flex; flex-direction: column; gap: 3px; }
+.fx-nl-title { font-size: 12px; font-weight: 800; color: #14220F; }
+.fx-nl-sub { font-size: 10px; color: #999; font-weight: 300; }
+.fx-nl-form { display: flex; border: 1.5px solid rgba(0,0,0,0.12); border-radius: 8px; overflow: hidden; background: #fff; }
+.fx-nl-form input { flex: 1; background: transparent; border: none; outline: none; padding: 7px 10px; font-size: 12px; font-family: 'Tajawal',sans-serif; color: #1a1a18; direction: rtl; min-width: 0; }
+.fx-nl-form input::placeholder { color: #bbb; }
+.fx-nl-form button { background: #1b5e32; border: none; padding: 7px 11px; cursor: pointer; color: #d4f0d5; font-size: 14px; display: flex; align-items: center; transition: background 150ms; flex-shrink: 0; }
+.fx-nl-form button:hover { background: #2D7A3A; }
+
+.fx-socials { display: flex; gap: 6px; }
+.fx-sc { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1); background: #f8f8f8; display: flex; align-items: center; justify-content: center; color: #888; font-size: 13px; text-decoration: none; transition: border-color 180ms, color 180ms; }
+.fx-sc:hover { border-color: #C8960C; color: #C8960C; }
+
+/* link columns — no nested grid needed */
+.fx-sep { display: none; }
+.fx-links-panel { display: contents; }
+
+.fx-lp { padding: 0; }
+.fx-head { display: flex; align-items: center; gap: 7px; margin-bottom: 0.7rem; padding-bottom: 0.5rem; }
+.fx-head-icon { font-size: 13px; color: #1b5e32; }
+.fx-head-text { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1b5e32; }
+.fx-ll { list-style: none; display: flex; flex-direction: column; margin: 0; padding: 0; }
+.fx-ll li a { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 400; color: #6b6b62; text-decoration: none; padding: 3px 0; transition: color 150ms; }
+.fx-ll li a:hover { color: #14220F; }
+.fx-ll li a:hover .fx-lic { color: #C8960C; opacity: 1; }
+.fx-lic { font-size: 12px; color: #1b5e32; opacity: 0.4; flex-shrink: 0; transition: color 150ms, opacity 150ms; }
+
+.fx-meta-inline { display: none; }
+.fx-mi { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #999; }
+
+.fx-copyright {
+  padding: 0.55rem 1.75rem;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 10px; color: #bbb;
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+.fx-ver { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; background: rgba(27,94,50,0.07); border: 1px solid rgba(27,94,50,0.18); color: #1b5e32; padding: 3px 9px; border-radius: 20px; }
+.fx-ver-dot { width: 5px; height: 5px; border-radius: 50%; background: #1b5e32; display: inline-block; }
+
+@media (max-width: 900px) {
+  .fx-hero { grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1.5rem; }
+  .fx-links-panel { display: contents; }
+}
+@media (max-width: 600px) {
+  .fx-hero { grid-template-columns: 1fr; }
+  .fx-copyright { flex-direction: column; gap: 0.5rem; text-align: center; }
+}
+
+
+.fx-brand:hover 
+</style>
+</head>
+<body>
+
+<header class="page-header" id="mainHeader" role="banner">
+  <div class="container header-content">
+
+    <!-- ─── RIGHT: Brand Logo — أقصى اليمين في RTL ─── -->
+    <a href="index.html" class="ei-brand" aria-label="ابتكارات الشرق — الصفحة الرئيسية">
+      <div class="ei-brand__container">
+
+        <!-- Icon: built with HTML/CSS only, matches the SVG logo exactly -->
+        <div class="ei-brand__icon" aria-hidden="true">
+          <div class="ei-icon-top">
+            <div class="ei-door">
+              <span class="ei-door__knob"></span>
+            </div>
+            <div class="ei-sep"></div>
+            <div class="ei-grid">
+              <span class="ei-grid__v"></span>
+              <span class="ei-grid__h"></span>
+            </div>
+          </div>
+          <div class="ei-icon-base">
+            <span class="ei-base__wide"></span>
+            <span class="ei-base__narrow"></span>
+          </div>
+        </div>
+
+        <!-- Text block -->
+        <div class="ei-brand__text">
+          <span class="ei-brand__arabic">ابتكارات الشرق</span>
+          <span class="ei-brand__divider"></span>
+          <span class="ei-brand__english">EAST INNOVATIONS</span>
+        </div>
+
+      </div>
+    </a>
+
+    <!-- ─── CENTER: Desktop Nav ─── -->
+    <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+      <ul>
+        <li><a href="index.html" class="nav-link"><i class="bi bi-calculator" aria-hidden="true"></i> الحاسبة</a></li>
+        <li><a href="#" class="nav-link is-active"><i class="bi bi-boxes" aria-hidden="true"></i> مخزون العواد</a></li>
+      </ul>
+    </nav>
+
+    <!-- ─── LEFT: Actions ─── -->
+    <div class="header-actions">
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        <span id="headerTotal">0 عود</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="stockPrintBtn" aria-label="طباعة">
+        <i class="bi bi-printer-fill" aria-hidden="true"></i> طباعة
+      </button>
+    </div>
+
+  </div><!-- /.header-content -->
+</header>
+
+<div class="page-title-bar">
+  <div class="container">
+    <div class="title-inner">
+      <div class="title-text">
+        <h1>إدارة <span>مخزون العواد والأسعار</span></h1>
+        <p>تتبع عواد الألومنيوم لكل نوع نافذة مع احتساب القيمة المالية الفورية للمخزون</p>
+      </div>
+      <div class="title-actions">
+        <button class="btn btn-primary" id="stockAddBtnTop">
+          <i class="bi bi-plus-circle-fill"></i> إضافة صنف
+        </button>
+        <button class="btn btn-secondary" id="stockWmBtn">
+          <i class="bi bi-window-plus"></i> إدارة النوافذ
+        </button>
+        <button class="btn btn-secondary" id="stockExportPdfBtn" aria-label="تصدير PDF">
+          <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+        </button>
+        <button class="btn btn-secondary" id="stockExportJsonBtnTop">
+          <i class="bi bi-download"></i> تصدير
+        </button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          <i class="bi bi-upload"></i> استيراد
+          <input type="file" accept=".json" onchange="importJSON(event)" style="display:none">
+        </label>
+
+      </div>
+    </div>
+
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-chip">
+        <i class="bi bi-boxes"></i>
+        <strong id="totalRodsDisplay">0</strong>
+        <span>إجمالي العواد</span>
+      </div>
+      <div class="stat-chip financial">
+        <i class="bi bi-cash-coin"></i>
+        <strong id="totalCapitalDisplay">0 ر.س</strong>
+        <span>رأس المال المجمّد</span>
+      </div>
+      <div class="stat-chip warning">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <strong id="lowStockCount">0</strong>
+        <span>منخفض المخزون</span>
+      </div>
+      <div class="stat-chip danger">
+        <i class="bi bi-x-circle-fill"></i>
+        <strong id="emptyCount">0</strong>
+        <span>نفذ من المخزون</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="main-content">
+  <div class="container">
+    <div class="layout-grid">
+
+      <div>
+        <div class="alert-strip hidden" id="lowStockAlert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span id="alertText"></span>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" id="searchInput" placeholder="بحث في المخزون..." oninput="filterSections()">
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn btn-secondary btn-sm" id="lowOnlyBtn">
+              <i class="bi bi-exclamation-triangle"></i> عرض المنخفض
+            </button>
+            <button class="btn btn-secondary btn-sm" id="stockResetBtn">
+              <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+            </button>
+            <button class="btn btn-secondary btn-sm" id="stockFillDefaultsBtn">
+              <i class="bi bi-stars"></i> تعبئة تلقائية
+            </button>
+          </div>
+        </div>
+
+        <div id="windowSections"></div>
+      </div>
+
+      <div class="summary-section">
+        <div class="summary-panel">
+          <div class="summary-panel-header">
+            <i class="bi bi-pie-chart-fill"></i>
+            ملخص المخزون المالي
+          </div>
+          <div id="summaryItems"></div>
+        </div>
+
+        <div class="quick-actions-panel">
+          <div class="summary-panel-header" style="border-bottom:1px solid var(--md-outline-variant)">
+            <i class="bi bi-currency-dollar"></i> أسعار القطاعات (ر.س/عود)
+          </div>
+          <div class="quick-actions-body" style="padding:var(--space-4);gap:var(--space-3)">
+             <div class="form-group" style="margin-bottom:8px">
+                <label style="display:flex;align-items:center;gap:.35rem;font-size:11px;font-weight:700;color:var(--md-on-surface-variant);margin-bottom:6px">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block;flex-shrink:0"></span>قطاعات السحاب
+                </label>
+                <div id="sliding-profile-prices" style="display:flex;flex-direction:column;gap:6px"></div>
+             </div>
+             <div class="form-group" style="margin-bottom:8px">
+                <label style="display:flex;align-items:center;gap:.35rem;font-size:11px;font-weight:700;color:var(--md-on-surface-variant);margin-bottom:6px">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#059669;display:inline-block;flex-shrink:0"></span>قطاعات المفصلي
+                </label>
+                <div id="casement-profile-prices" style="display:flex;flex-direction:column;gap:6px"></div>
+             </div>
+             <div class="form-group">
+                <label style="display:flex;align-items:center;gap:.35rem;font-size:11px;font-weight:700;color:var(--md-on-surface-variant)">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#b98b14;display:inline-block;flex-shrink:0"></span>باقي القطاعات
+                </label>
+                <input type="number" class="form-control" id="price-default" value="120" onchange="updateSectorPrice('default', this.value)" style="padding:6px 10px;font-size:13px;margin-top:4px">
+             </div>
+             <div class="form-group">
+                <label style="display:flex;align-items:center;gap:.35rem;font-size:11px;font-weight:700;color:var(--md-on-surface-variant)">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#7c3aed;display:inline-block;flex-shrink:0"></span>عود الستراكشر
+                </label>
+                <input type="number" class="form-control" id="price-structure" value="140" onchange="updateSectorPrice('structure', this.value)" style="padding:6px 10px;font-size:13px;margin-top:4px">
+             </div>
+             <div class="form-group">
+                <label style="display:flex;align-items:center;gap:.35rem;font-size:11px;font-weight:700;color:var(--md-on-surface-variant)">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#0891b2;display:inline-block;flex-shrink:0"></span>عود الكارتن وول
+                </label>
+                <input type="number" class="form-control" id="price-curtainwall" value="160" onchange="updateSectorPrice('curtainwall', this.value)" style="padding:6px 10px;font-size:13px;margin-top:4px">
+             </div>
+          </div>
+        </div>
+
+        <div class="quick-actions-panel">
+          <div class="summary-panel-header" style="border-bottom:1px solid var(--md-outline-variant)">
+            <i class="bi bi-lightning-fill"></i> إجراءات سريعة
+          </div>
+          <div class="quick-actions-body">
+            <button class="btn btn-primary btn-full btn-sm" id="stockAddBtnSidebar">
+              <i class="bi bi-plus-circle-fill"></i> إضافة صنف جديد
+            </button>
+            <button class="btn btn-secondary btn-full btn-sm" id="stockPrintBtnSidebar">
+              <i class="bi bi-printer"></i> طباعة تقرير
+            </button>
+            <button class="btn btn-secondary btn-full btn-sm" id="stockExportJsonBtnSidebar">
+              <i class="bi bi-file-earmark-arrow-down"></i> تصدير JSON
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-dialog" id="confirmDialog">
+    <h3 id="confirmTitle"><i class="bi bi-question-circle-fill"></i> تأكيد</h3>
+    <p id="confirmMsg"></p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary btn-sm" id="confirmCancelBtn">إلغاء</button>
+      <button class="btn btn-danger btn-sm" id="confirmOkBtn"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="bi bi-pencil-square"></i> <span id="modalTitle">إضافة صنف جديد</span></h3>
+      <button class="modal-close" id="stockModalCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>نوع النافذة</label>
+          <select class="form-control" id="modalWindowType">
+          </select>
+        </div>
+        <div class="form-group">
+          <label>كود القطعة</label>
+          <input type="text" class="form-control" id="modalCode" placeholder="مثال: FR-H">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label>اسم القطعة</label>
+          <input type="text" class="form-control" id="modalName" placeholder="مثال: حلق أفقي">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>نوع القطعة</label>
+          <select class="form-control" id="modalPieceType">
+            <option value="ring">🔵 حلق (ثابت — لا خصم)</option>
+            <option value="cut">🟣 قص (قابل للخصم)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الكمية الحالية (عود)</label>
+          <input type="number" class="form-control" id="modalStock" placeholder="0" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>الحد الأدنى للتنبيه</label>
+          <input type="number" class="form-control" id="modalMin" placeholder="5" min="0">
+        </div>
+        <div class="form-group">
+          <label>تكلفة العود الفردية (ر.س)</label>
+          <input type="number" class="form-control" id="modalPrice" placeholder="تعيين تلقائي حسب القطاع لو ترك فارغاً" min="0">
+        </div>
+      </div>
+      <div class="form-row full">
+         <div class="form-group">
+            <label>ملاحظات (اختياري)</label>
+            <input type="text" class="form-control" id="modalNotes" placeholder="أي ملاحظات إضافية...">
+         </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="stockModalCancelBtn">إلغاء</button>
+      <button class="btn btn-primary" id="stockModalSaveBtn"><i class="bi bi-check2-circle"></i> حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="winMgrOverlay">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h3><i class="bi bi-window-plus"></i> إدارة أنواع النوافذ</h3>
+      <button class="modal-close" id="stockWmCloseBtn"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="display:flex;gap:0;border-bottom:1px solid var(--md-outline-variant);">
+        <button class="wmgr-tab active" id="wmTab1" onclick="switchWmTab(1)" style="flex:1;padding:var(--space-3) var(--space-4);font-family:var(--font-display);font-weight:var(--weight-bold);font-size:var(--text-sm);border-bottom:2px solid var(--gold-400);color:var(--md-primary);background:var(--md-surface-container-low);">
+          <i class="bi bi-plus-square"></i> نافذة جديدة
+        </button>
+        <button class="wmgr-tab" id="wmTab2" onclick="switchWmTab(2)" style="flex:1;padding:var(--space-3) var(--space-4);font-family:var(--font-display);font-weight:var(--weight-bold);font-size:var(--text-sm);border-bottom:2px solid transparent;color:var(--md-outline);background:transparent;">
+          <i class="bi bi-list-ul"></i> قطع النوافذ الحالية
+        </button>
+      </div>
+
+      <div id="wmPane1" style="padding:var(--space-5)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>اسم النافذة (عربي)</label>
+            <input type="text" class="form-control" id="wmWinName" placeholder="مثال: نافذة مزدوجة">
+          </div>
+          <div class="form-group">
+            <label>المعرّف الفريد (إنجليزي)</label>
+            <input type="text" class="form-control" id="wmWinId" placeholder="مثال: double" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group">
+            <label>وصف النافذة</label>
+            <input type="text" class="form-control" id="wmWinDesc" placeholder="مثال: نافذة مزدوجة الضلفة — للمطابخ">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:var(--space-4)">
+          <label>أيقونة النافذة</label>
+          <div class="icon-picker" id="wmIconPicker">
+            <div class="icon-opt selected" data-icon="🪟" onclick="selectIcon(this)">🪟</div>
+            <div class="icon-opt" data-icon="🚪" onclick="selectIcon(this)">🚪</div>
+            <div class="icon-opt" data-icon="🔲" onclick="selectIcon(this)">🔲</div>
+            <div class="icon-opt" data-icon="⊞" onclick="selectIcon(this)">⊞</div>
+            <div class="icon-opt" data-icon="↗️" onclick="selectIcon(this)">↗️</div>
+            <div class="icon-opt" data-icon="📏" onclick="selectIcon(this)">📏</div>
+            <div class="icon-opt" data-icon="🏠" onclick="selectIcon(this)">🏠</div>
+            <div class="icon-opt" data-icon="🔷" onclick="selectIcon(this)">🔷</div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:var(--space-4)">
+          <label style="margin-bottom:var(--space-2);display:block">قطع النافذة الجديدة <span style="color:var(--md-outline);font-weight:normal">(يمكن إضافة قطع لاحقاً)</span></label>
+          <div class="pieces-list-modal" id="wmPiecesList">
+            </div>
+          <div class="add-piece-btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="addWmPieceRow()"><i class="bi bi-plus"></i> إضافة قطعة</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="wmPane2" style="padding:var(--space-5);display:none">
+        <div class="form-row full" style="margin-bottom:var(--space-4)">
+          <div class="form-group">
+            <label>اختر النافذة</label>
+            <select class="form-control" id="wmSelectWindow" onchange="loadWmPieces()">
+            </select>
+          </div>
+        </div>
+        <div id="wmExistingPieces" class="pieces-list-modal" style="max-height:320px">
+        </div>
+        <div class="add-piece-btn-row">
+          <button class="btn btn-secondary btn-sm" onclick="addWmExistingPieceRow()"><i class="bi bi-plus"></i> إضافة قطعة للنافذة</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeWindowManager()">إلغاء</button>
+      <button class="btn btn-primary" id="wmSaveBtn" onclick="saveWindowManager()"><i class="bi bi-check2-circle"></i> حفظ</button>
+    </div>
+  </div>
+</div>
+<div class="delete-overlay" id="deleteOverlay">
+  <div class="delete-dialog">
+    <h3><i class="bi bi-trash3-fill"></i> حذف الصنف</h3>
+    <p id="deleteMsg">هل أنت متأكد من حذف هذا الصنف؟ لا يمكن التراجع.</p>
+    <div class="delete-dialog-actions">
+      <button class="btn btn-secondary" onclick="closeDeleteModal()">إلغاء</button>
+      <button class="btn btn-danger" onclick="confirmDelete()"><i class="bi bi-trash3-fill"></i> حذف</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+'use strict';
+
+/* ══ DATA ══ */
+const SLIDING_PIECES = [{code:'FR-H',name:'حلق أفقي',stock:0,min:5},{code:'FR-V',name:'حلق عمودي',stock:0,min:5},{code:'SH-W',name:'عرض ضلفة سحاب',stock:0,min:8},{code:'SH-H',name:'ارتفاع ضلفة سحاب',stock:0,min:8},{code:'KB-S',name:'كعب سحاب',stock:0,min:4}];
+const CASEMENT_PIECES = [{code:'FR-H',name:'حلق أفقي',stock:0,min:5},{code:'FR-V',name:'حلق عمودي',stock:0,min:5},{code:'CA-DH',name:'درفة أفقي',stock:0,min:8},{code:'CA-DV',name:'درفة رأسي',stock:0,min:8},{code:'CA-H',name:'البركلوز أفقي',stock:0,min:6},{code:'CA-V',name:'البركلوز رأسي',stock:0,min:6}];
+
+/* قطاعات الألمنيوم لكل نوع — اسم + سعر افتراضي */
+const SLIDING_PROFILES = [
+  { id:'royal',  name:'رويال',    defaultPrice:150 },
+  { id:'sl10',   name:'سحاب 10', defaultPrice:140 },
+  { id:'sl12',   name:'سحاب 12', defaultPrice:160 }
+];
+const CASEMENT_PROFILES = [
+  { id:'ca10',   name:'قطاع 10',    defaultPrice:130 },
+  { id:'ca12',   name:'قطاع 12',    defaultPrice:145 },
+  { id:'tb10',   name:'تيوب 10',    defaultPrice:120 },
+  { id:'tb12',   name:'تيوب 12',    defaultPrice:135 }
+];
+
+const WINDOW_TYPES = [
+  { id:'sliding',  name:'سحاب',   icon:'🪟', iconClass:'wi-sliding',  desc:'نافذة سحاب — اختر القطاع المستخدم', pieces: SLIDING_PIECES },
+  { id:'casement', name:'مفصلي',  icon:'🚪', iconClass:'wi-casement', desc:'شباك مفصلي — اختر القطاع المستخدم', pieces: CASEMENT_PIECES },
+  { id:'pushout',  name:'دفع خارجي', icon:'↗️', iconClass:'wi-pushout',  desc:'نافذة دفع خارجي — فتح للخارج',
+    pieces:[{code:'FR-H',name:'حلق أفقي',stock:0,min:5},{code:'FR-V',name:'حلق عمودي',stock:0,min:5},{code:'PO-DH',name:'درفة أفقي',stock:0,min:8},{code:'PO-DV',name:'درفة رأسي',stock:0,min:8},{code:'PO-H',name:'البركلوز أفقي',stock:0,min:6},{code:'PO-V',name:'البركلوز رأسي',stock:0,min:6}]},
+  { id:'fixed',    name:'ثابت',       icon:'🔲', iconClass:'wi-fixed',    desc:'نافذة ثابتة — بدون فتح',
+    pieces:[{code:'FR-H',name:'حلق أفقي',stock:0,min:5},{code:'FR-V',name:'حلق عمودي',stock:0,min:5}]},
+  { id:'divided',  name:'مقسّم',      icon:'⊞', iconClass:'wi-divided',  desc:'نافذة مقسّمة — مع مقسّمات داخلية',
+    pieces:[{code:'FR-H',name:'حلق أفقي',stock:0,min:5},{code:'FR-V',name:'حلق عمودي',stock:0,min:5},{code:'ML-V',name:'مقسّم رأسي',stock:0,min:4},{code:'ML-CH',name:'رأس مقسّم أفقي',stock:0,min:4},{code:'ML-H',name:'مقسّم أفقي',stock:0,min:4},{code:'ML-CV',name:'رأس مقسّم رأسي',stock:0,min:4}]},
+  { id:'door',     name:'باب',        icon:'🚪', iconClass:'wi-door',     desc:'باب ألومنيوم — مفصلي أو مزدوج',
+    pieces:[{code:'FR-H',name:'عتبة علوية/سفلية',stock:0,min:5},{code:'FR-V',name:'قائم عمودي',stock:0,min:5},{code:'MS-V',name:'قائم وسطي',stock:0,min:3},{code:'MS-H',name:'عتبة وسطى',stock:0,min:3},{code:'DR-SV',name:'شنكل رأسي',stock:0,min:6},{code:'DR-KH',name:'كعب أفقي',stock:0,min:4},{code:'DR-KB',name:'كعب سفلي',stock:0,min:4}]},
+  { id:'handrail', name:'درابزين',    icon:'📏', iconClass:'wi-handrail', desc:'درابزين بلكونة — عمودي وأفقي',
+    pieces:[{code:'HR-V',name:'عمود رأسي',stock:0,min:10},{code:'HR-HT',name:'سكة أفقية علوية',stock:0,min:5},{code:'HR-HB',name:'سكة أفقية سفلية',stock:0,min:5}]},
+  { id:'structure',   name:'ستراكشر',    icon:'🔩', iconClass:'wi-structure',   desc:'نظام ستراكشر — تثبيت أمامي للزجاج',
+    pieces:[{code:'ST-H',name:'حلق أفقي ستراكشر',stock:0,min:5},{code:'ST-V',name:'حلق عمودي ستراكشر',stock:0,min:5},{code:'ST-TH',name:'تي بار أفقي',stock:0,min:6},{code:'ST-TV',name:'تي بار رأسي',stock:0,min:6},{code:'ST-CH',name:'غطاء أفقي',stock:0,min:6},{code:'ST-CV',name:'غطاء رأسي',stock:0,min:6}]},
+  { id:'curtainwall', name:'كارتن وول',   icon:'🏢', iconClass:'wi-curtainwall', desc:'كارتن وول — نظام واجهات زجاجية',
+    pieces:[{code:'CW-MV',name:'موليون رأسي',stock:0,min:5},{code:'CW-MH',name:'ترانسوم أفقي',stock:0,min:5},{code:'CW-CV',name:'غطاء موليون رأسي',stock:0,min:5},{code:'CW-CH',name:'غطاء ترانسوم أفقي',stock:0,min:5},{code:'CW-BR',name:'بار ضاغط',stock:0,min:4}]}
+];
+
+/* ══ STATE ══ */
+let stockData = {};
+let sectorPrices = { structure: 140, curtainwall: 160, default: 120 };
+let profilePrices = {};   // keyed by profile.id
+let activeProfiles = { sliding: 'royal', casement: 'ca10' };  // active profile per window type
+let editTarget = null;
+let showLowOnly = false;
+let deleteTarget = null;
+
+const STORAGE_KEYS = {
+  STOCK_DATA: 'inv_v2',
+  SECTOR_PRICES: 'inv_sector_prices',
+  WINDOW_TYPES: 'inv_window_types'
+};
+
+/* ══ UTILITIES ══ */
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>"']/g, function(match) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[match];
+  });
+}
+
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const toast = document.createElement('div');
+  toast.className = `toast t-${type}`;
+  toast.innerHTML = `<span>${msg}</span>`;
+  container.prepend(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+let confirmActionCallback = null;
+function showConfirm(title, msg, btnText, isDanger, onConfirm) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  const okBtn = document.getElementById('confirmOkBtn');
+  okBtn.textContent = btnText;
+  okBtn.className = isDanger ? 'btn btn-danger btn-sm' : 'btn btn-primary btn-sm';
+  confirmActionCallback = onConfirm;
+  
+  okBtn.onclick = function() {
+    if (confirmActionCallback) confirmActionCallback();
+    closeConfirm();
+  };
+  
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  confirmActionCallback = null;
+}
+
+function printPage() {
+  // Build print data from current state
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+  const timeStr = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+
+  let totalRods = 0, totalCapital = 0, lowCount = 0, emptyCount = 0;
+  WINDOW_TYPES.forEach(wt => {
+    const sd = stockData[wt.id] || {};
+    wt.pieces.forEach(p => {
+      const d = sd[p.code] || {};
+      const s = d.stock ?? p.stock;
+      const m = d.min ?? p.min;
+      totalRods += s;
+      totalCapital += s * getPiecePrice(wt.id, p.code);
+      if (s === 0) emptyCount++;
+      else if (s <= m) lowCount++;
+    });
+  });
+
+  let sectionsHTML = '';
+  WINDOW_TYPES.forEach(wt => {
+    const sd = stockData[wt.id] || {};
+    let secTotal = 0;
+    let rowsHTML = '';
+    wt.pieces.forEach((p, i) => {
+      const d = sd[p.code] || {};
+      const stock = d.stock ?? p.stock;
+      const min = d.min ?? p.min;
+      const notes = d.notes || '';
+      const st = getStatus(stock, min);
+      const unitPrice = getPiecePrice(wt.id, p.code);
+      const value = (stock * unitPrice).toFixed(2);
+      secTotal += stock;
+      const badgeClass = st.cls === 's-empty' ? 'pr-badge--empty' : st.cls === 's-low' ? 'pr-badge--low' : 'pr-badge--ok';
+      rowsHTML += `<tr>
+        <td>${i + 1}</td>
+        <td class="code">${esc(p.code)}</td>
+        <td style="text-align:right">${esc(p.name)}</td>
+        <td class="num">${stock}</td>
+        <td>${min}</td>
+        <td class="num">${unitPrice} ر.س</td>
+        <td class="num">${value} ر.س</td>
+        <td><span class="pr-badge ${badgeClass}">${st.label}</span></td>
+        <td style="text-align:right;font-size:11px;color:#666">${esc(notes)}</td>
+      </tr>`;
+    });
+
+    sectionsHTML += `
+      <section class="pr-section">
+        <header class="pr-section-head">
+          <span class="t">${wt.icon} ${wt.name}</span>
+          <span class="d">${wt.desc}</span>
+          <span class="badge">${secTotal} عود</span>
+        </header>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الكود</th>
+              <th>اسم القطعة</th>
+              <th>الكمية</th>
+              <th>الحد الأدنى</th>
+              <th>سعر العود</th>
+              <th>القيمة</th>
+              <th>الحالة</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHTML}</tbody>
+        </table>
+        <footer class="pr-section-foot">
+          <span>إجمالي قطع ${wt.name}</span>
+          <strong>${secTotal} عود</strong>
+        </footer>
+      </section>`;
+  });
+
+  const printHTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تقرير مخزون العواد — ابتكارات الشرق</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/print.css">
+</head>
+<body>
+  <header class="pr-header">
+    <div>
+      <div class="pr-brand-name">ابتكارات الشرق</div>
+      <div class="pr-brand-en">EAST INNOVATIONS</div>
+      <div class="pr-brand-meta">س.ت 1010172883 · الرقم الضريبي 300066273500003</div>
+    </div>
+    <div class="pr-doc">
+      <div class="pr-doc-title">تقرير مخزون العواد والأسعار</div>
+      <div class="pr-doc-sub">إدارة مخزون الألومنيوم</div>
+    </div>
+    <div class="pr-meta">
+      <div><strong>التاريخ:</strong> ${dateStr}</div>
+      <div><strong>الوقت:</strong> ${timeStr}</div>
+    </div>
+  </header>
+
+  <section class="pr-stats">
+    <div class="pr-stat">
+      <div class="v">${totalRods}</div>
+      <div class="l">إجمالي العواد</div>
+    </div>
+    <div class="pr-stat pr-stat--gold">
+      <div class="v">${totalCapital.toFixed(2)} ر.س</div>
+      <div class="l">رأس المال المجمّد</div>
+    </div>
+    <div class="pr-stat pr-stat--warn">
+      <div class="v">${lowCount}</div>
+      <div class="l">منخفض المخزون</div>
+    </div>
+    <div class="pr-stat pr-stat--danger">
+      <div class="v">${emptyCount}</div>
+      <div class="l">نفذ من المخزون</div>
+    </div>
+  </section>
+
+  ${sectionsHTML}
+
+  <footer class="pr-footer">
+    ابتكارات الشرق · الرياض، المملكة العربية السعودية · س.ت 1010172883 · طُبع في ${dateStr} ${timeStr}
+  </footer>
+</body>
+</html>`;
+
+  const printWin = window.open('', '_blank', 'width=900,height=700');
+  if (!printWin) {
+    showToast('⚠️ يرجى السماح بالنوافذ المنبثقة ثم المحاولة مجدداً', 'error');
+    return;
+  }
+  printWin.document.open();
+  printWin.document.write(printHTML);
+  printWin.document.close();
+  printWin.focus();
+  setTimeout(function() {
+    try { printWin.print(); } catch(e) {}
+  }, 600);
+}
+
+function exportJSON() {
+  const data = { stockData, sectorPrices, profilePrices, activeProfiles };
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
+  const dlAnchorElem = document.createElement('a');
+  dlAnchorElem.setAttribute("href", dataStr);
+  dlAnchorElem.setAttribute("download", "inventory_backup.json");
+  dlAnchorElem.click();
+}
+
+/* ══ IMPORT JSON — with full validation ══ */
+function validateImportData(data) {
+  const errors = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return { ok: false, errors: ['الملف لا يحتوي على بيانات صحيحة (يجب أن يكون كائن JSON)'] };
+  }
+
+  // stockData validation
+  if (data.stockData !== undefined) {
+    if (typeof data.stockData !== 'object' || Array.isArray(data.stockData)) {
+      errors.push('حقل stockData غير صحيح — يجب أن يكون كائناً');
+    } else {
+      const validWindowIds = WINDOW_TYPES.map(w => w.id);
+      Object.entries(data.stockData).forEach(([winId, pieces]) => {
+        if (!validWindowIds.includes(winId)) {
+          errors.push(`معرّف نافذة غير معروف: "${winId}"`);
+          return;
+        }
+        if (typeof pieces !== 'object' || Array.isArray(pieces)) {
+          errors.push(`بيانات القطع للنافذة "${winId}" غير صحيحة`);
+          return;
+        }
+        Object.entries(pieces).forEach(([code, item]) => {
+          if (!item || typeof item !== 'object') {
+            errors.push(`قطعة "${code}" في "${winId}" غير صحيحة`);
+            return;
+          }
+          const stock = Number(item.stock);
+          const min = Number(item.min);
+          if (item.stock !== undefined && (isNaN(stock) || stock < 0)) {
+            errors.push(`مخزون غير صحيح للقطعة "${code}" في "${winId}" (يجب أن يكون رقماً موجباً)`);
+          }
+          if (item.min !== undefined && (isNaN(min) || min < 0)) {
+            errors.push(`الحد الأدنى غير صحيح للقطعة "${code}" في "${winId}"`);
+          }
+          if (item.price !== undefined && item.price !== null && (isNaN(Number(item.price)) || Number(item.price) < 0)) {
+            errors.push(`سعر غير صحيح للقطعة "${code}" في "${winId}"`);
+          }
+        });
+      });
+    }
+  }
+
+  // sectorPrices validation
+  if (data.sectorPrices !== undefined) {
+    if (typeof data.sectorPrices !== 'object' || Array.isArray(data.sectorPrices)) {
+      errors.push('حقل sectorPrices غير صحيح');
+    } else {
+      ['default','structure','curtainwall'].forEach(k => {
+        if (data.sectorPrices[k] !== undefined) {
+          const v = Number(data.sectorPrices[k]);
+          if (isNaN(v) || v < 0 || v > 99999) {
+            errors.push(`سعر القطاع "${k}" غير صحيح — يجب أن يكون رقماً بين 0 و 99999`);
+          }
+        }
+      });
+    }
+  }
+
+  // لا يسمح بملفات فارغة تماماً
+  if (!data.stockData && !data.sectorPrices) {
+    errors.push('الملف لا يحتوي على أي بيانات مخزون أو أسعار');
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!file.name.endsWith('.json')) {
+    showToast('يُسمح فقط بملفات JSON (.json)', 'error');
+    event.target.value = '';
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('حجم الملف كبير جداً (الحد الأقصى 2 ميغابايت)', 'error');
+    event.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      const validation = validateImportData(data);
+      if (!validation.ok) {
+        const errorSummary = validation.errors.slice(0, 3).join('\n');
+        const extra = validation.errors.length > 3 ? `\n...و ${validation.errors.length - 3} أخطاء أخرى` : '';
+        showToast('فشل التحقق من الملف:\n' + errorSummary + extra, 'error');
+        event.target.value = '';
+        return;
+      }
+      if (data.stockData) stockData = data.stockData;
+      if (data.sectorPrices) Object.assign(sectorPrices, data.sectorPrices);
+      if (data.profilePrices) profilePrices = data.profilePrices;
+      if (data.activeProfiles) activeProfiles = data.activeProfiles;
+      save();
+      load();
+      renderSections();
+      showToast('تم استيراد البيانات بنجاح ✔', 'success');
+    } catch (err) {
+      showToast('خطأ في تحليل الملف — تأكد أن الملف JSON صحيح', 'error');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function isStorageAvailable() {
+  try {
+    const probe = '__storage_test__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function safeParse(value, fallback) {
+  if (typeof value !== 'string') return fallback;
+  try { return JSON.parse(value); } catch (e) { return fallback; }
+}
+
+function storageGet(key, fallback) {
+  if (!isStorageAvailable()) return fallback;
+  const raw = localStorage.getItem(key);
+  return raw === null ? fallback : safeParse(raw, fallback);
+}
+
+function storageSet(key, value) {
+  if (!isStorageAvailable()) return false;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    console.warn('[AdminStorage] فشل حفظ البيانات', e);
+    return false;
+  }
+}
+
+/* ══ REAL-TIME SYNC — BroadcastChannel + storage event ══ */
+let _syncChannel = null;
+let _ignoreNextStorageEvent = false;
+
+function initSync() {
+  try {
+    _syncChannel = new BroadcastChannel('east_inv_sync');
+    _syncChannel.onmessage = function(e) {
+      if (e.data && e.data.type === 'inv_update') {
+        _ignoreNextStorageEvent = true;
+        if (e.data.stockData) stockData = e.data.stockData;
+        if (e.data.sectorPrices) Object.assign(sectorPrices, e.data.sectorPrices);
+        if (e.data.profilePrices) Object.assign(profilePrices, e.data.profilePrices);
+        if (e.data.activeProfiles) Object.assign(activeProfiles, e.data.activeProfiles);
+        renderSections();
+        updateStats();
+        updateSummary();
+        showToast('تم تحديث المخزون من نافذة أخرى', 'info');
+      }
+    };
+  } catch(e) {}
+
+  window.addEventListener('storage', function(e) {
+    if (_ignoreNextStorageEvent) { _ignoreNextStorageEvent = false; return; }
+    if (e.key === STORAGE_KEYS.STOCK_DATA && e.newValue) {
+      try {
+        stockData = JSON.parse(e.newValue);
+        renderSections();
+        updateStats();
+        updateSummary();
+        showToast('تم تحديث المخزون من نافذة أخرى', 'info');
+      } catch(err) {}
+    }
+    if (e.key === STORAGE_KEYS.SECTOR_PRICES && e.newValue) {
+      try { Object.assign(sectorPrices, JSON.parse(e.newValue)); } catch(err) {}
+    }
+  });
+}
+
+function broadcastSave() {
+  if (_syncChannel) {
+    try {
+      _syncChannel.postMessage({
+        type: 'inv_update',
+        stockData, sectorPrices, profilePrices, activeProfiles
+      });
+    } catch(e) {}
+  }
+}
+
+function save() {
+  storageSet(STORAGE_KEYS.STOCK_DATA, stockData);
+  storageSet(STORAGE_KEYS.SECTOR_PRICES, sectorPrices);
+  storageSet('inv_profile_prices', profilePrices);
+  storageSet('inv_active_profiles', activeProfiles);
+  /* حفظ أنواع النوافذ والقطع المخصصة — كانت تُفقد عند إعادة التحميل */
+  storageSet(STORAGE_KEYS.WINDOW_TYPES, WINDOW_TYPES.map(w => ({
+    id: w.id, name: w.name, icon: w.icon, iconClass: w.iconClass, desc: w.desc, pieces: w.pieces
+  })));
+  broadcastSave();
+}
+
+
+function load() {
+  try {
+    stockData = storageGet(STORAGE_KEYS.STOCK_DATA, stockData) || stockData;
+    const savedSector = storageGet(STORAGE_KEYS.SECTOR_PRICES, {});
+    if (savedSector && typeof savedSector === 'object') {
+      Object.assign(sectorPrices, savedSector);
+    }
+    // Load profile prices and active profiles
+    const savedPP = storageGet('inv_profile_prices', {});
+    if (savedPP && typeof savedPP === 'object') Object.assign(profilePrices, savedPP);
+    const savedAP = storageGet('inv_active_profiles', {});
+    if (savedAP && typeof savedAP === 'object') Object.assign(activeProfiles, savedAP);
+    /* استرجاع أنواع النوافذ والقطع المخصصة المحفوظة */
+    const savedTypes = storageGet(STORAGE_KEYS.WINDOW_TYPES, null);
+    if (Array.isArray(savedTypes)) {
+      savedTypes.forEach(sw => {
+        if (!sw || !sw.id) return;
+        const existing = WINDOW_TYPES.find(w => w.id === sw.id);
+        if (existing) { if (Array.isArray(sw.pieces) && sw.pieces.length) existing.pieces = sw.pieces; }
+        else if (Array.isArray(sw.pieces)) WINDOW_TYPES.push(sw);
+      });
+    }
+  } catch (e) {}
+
+  // تحديث مدخلات الأسعار الثابتة
+  if(document.getElementById('price-default')) document.getElementById('price-default').value = sectorPrices.default;
+  if(document.getElementById('price-structure')) document.getElementById('price-structure').value = sectorPrices.structure ?? 140;
+  if(document.getElementById('price-curtainwall')) document.getElementById('price-curtainwall').value = sectorPrices.curtainwall ?? 160;
+
+  WINDOW_TYPES.forEach(wt => {
+    if(!stockData[wt.id]) stockData[wt.id] = {};
+    wt.pieces.forEach(p => {
+      if(!stockData[wt.id][p.code]) stockData[wt.id][p.code] = {stock:p.stock, min:p.min, notes:'', price: null};
+    });
+  });
+
+  renderProfilePriceInputs();
+}
+
+function renderProfilePriceInputs() {
+  const slidingCont = document.getElementById('sliding-profile-prices');
+  const casementCont = document.getElementById('casement-profile-prices');
+  if (!slidingCont || !casementCont) return;
+
+  const inp = (label, pid, price) =>
+    `<div style="display:flex;align-items:center;gap:6px">
+       <span style="flex:1;font-size:11px;color:var(--md-on-surface-variant)">${label}</span>
+       <input type="number" value="${price}" min="0" style="width:70px;padding:4px 6px;font-size:12px;border:1px solid var(--md-outline-variant);border-radius:6px;text-align:center"
+         onchange="setProfilePrice('${pid}', this.value)">
+       <span style="font-size:10px;color:var(--md-outline)">ر.س</span>
+     </div>`;
+
+  slidingCont.innerHTML = SLIDING_PROFILES.map(p =>
+    inp(p.name, p.id, profilePrices[p.id] ?? p.defaultPrice)
+  ).join('');
+
+  casementCont.innerHTML = CASEMENT_PROFILES.map(p =>
+    inp(p.name, p.id, profilePrices[p.id] ?? p.defaultPrice)
+  ).join('');
+}
+
+
+function updateSectorPrice(sector, val) {
+  const price = Math.max(0, parseFloat(val) || 0);
+  sectorPrices[sector] = price;
+  save();
+  renderSections(document.getElementById('searchInput').value);
+}
+
+function getPiecePrice(winId, code) {
+  const d = (stockData[winId] || {})[code] || {};
+  if (d.price !== undefined && d.price !== null && d.price !== '') return parseFloat(d.price);
+  // For sliding/casement use active profile price
+  if (winId === 'sliding') {
+    const pid = activeProfiles.sliding || 'royal';
+    const prof = SLIDING_PROFILES.find(p => p.id === pid);
+    return profilePrices[pid] ?? (prof ? prof.defaultPrice : 150);
+  }
+  if (winId === 'casement') {
+    const pid = activeProfiles.casement || 'ca10';
+    const prof = CASEMENT_PROFILES.find(p => p.id === pid);
+    return profilePrices[pid] ?? (prof ? prof.defaultPrice : 130);
+  }
+  return sectorPrices[winId] || sectorPrices['default'];
+}
+
+/* ══ STATUS ══ */
+function selectProfile(winId, profileId) {
+  activeProfiles[winId] = profileId;
+  save();
+  renderSections();
+}
+
+function setProfilePrice(profileId, val) {
+  const v = parseFloat(val);
+  if (!isNaN(v) && v >= 0) {
+    profilePrices[profileId] = v;
+    save();
+    renderSections();
+  }
+}
+
+function getStatus(stock, min) {
+  if(stock === 0) return {cls:'s-empty', label:'نفذ'};
+  if(stock <= min) return {cls:'s-low', label:'منخفض'};
+  return {cls:'s-ok', label:'متوفر'};
+}
+
+/* ══ RENDER ══ */
+function renderSections(query = '') {
+  const container = document.getElementById('windowSections');
+  const q = query.trim().toLowerCase();
+  let html = '';
+
+  WINDOW_TYPES.forEach(wt => {
+    const sd = stockData[wt.id] || {};
+
+    // Compute full totals
+    let totalStock = 0, lowCount = 0;
+    wt.pieces.forEach(p => {
+      const d = sd[p.code] || {}; const s = d.stock ?? p.stock; const m = d.min ?? p.min;
+      totalStock += s; if(s <= m) lowCount++;
+    });
+
+    // Filter for display
+    const pieces = wt.pieces.filter(p => {
+      const d = sd[p.code] || {}; const s = d.stock ?? p.stock; const m = d.min ?? p.min;
+      if(showLowOnly && s > m) return false;
+      if(q) return p.code.toLowerCase().includes(q) || p.name.includes(q) || wt.name.includes(q);
+      return true;
+    });
+
+    const hidden = pieces.length === 0 ? ' style="display:none"' : '';
+
+    // Build profile selector for sliding/casement
+    let profileBar = '';
+    if (wt.id === 'sliding' || wt.id === 'casement') {
+      const profiles = wt.id === 'sliding' ? SLIDING_PROFILES : CASEMENT_PROFILES;
+      const activePid = activeProfiles[wt.id] || profiles[0].id;
+      profileBar = `<div class="profile-selector-bar">
+        <span class="profile-selector-label">القطاع:</span>
+        ${profiles.map(p => {
+          const price = profilePrices[p.id] ?? p.defaultPrice;
+          const isActive = p.id === activePid;
+          return `<button class="profile-btn${isActive ? ' active' : ''}" onclick="selectProfile('${wt.id}','${p.id}')" title="اختر ${p.name}">
+            <span class="profile-btn-name">${p.name}</span>
+            <input class="profile-price-input" type="number" value="${price}" min="0"
+              onclick="event.stopPropagation()"
+              onchange="setProfilePrice('${p.id}', this.value); event.stopPropagation()"
+              title="سعر عود ${p.name}">
+            <span class="profile-price-unit">ر.س</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }
+
+    html += `<div class="window-section" id="section-${wt.id}"${hidden}>
+      <div class="window-header">
+        <div class="window-header-left">
+          <div class="window-icon ${wt.iconClass}">${wt.icon}</div>
+          <div>
+            <div class="window-name">${wt.name}</div>
+            <div class="window-desc">${wt.desc}</div>
+          </div>
+        </div>
+        <div class="window-actions">
+          ${lowCount > 0 ? `<span class="status-badge s-low">${lowCount} منخفض</span>` : ''}
+          <span class="section-total-badge" id="badge-${wt.id}">${totalStock} عود</span>
+        </div>
+      </div>
+      ${profileBar}
+      <div class="inv-table-wrap">
+        <div class="tbl-scroll">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>#</th><th>الكود</th><th>اسم القطعة</th>
+              <th>الكمية الحالية</th><th>الحد الأدنى</th>
+              <th>الحالة</th><th>ملاحظات</th><th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+    pieces.forEach((p, i) => {
+      const d = sd[p.code] || {}; const stock = d.stock ?? p.stock; const min = d.min ?? p.min;
+      const notes = d.notes || ''; const st = getStatus(stock, min);
+      const rowId = `row-${wt.id}-${p.code.replace(/[^a-zA-Z0-9]/g,'-')}`;
+      const unitPrice = getPiecePrice(wt.id, p.code);
+      const totalFinancialValue = stock * unitPrice;
+
+      html += `<tr id="${rowId}">
+        <td>${i+1}</td>
+        <td><span class="piece-code">${esc(p.code)}</span></td>
+        <td class="piece-name">
+          ${esc(p.name)}
+          <span class="piece-price-subtext">القيمة: ${totalFinancialValue.toFixed(2)} ر.س (${unitPrice} للعود)</span>
+        </td>
+        <td>
+          <div class="stock-input-wrap">
+            <button class="qty-btn qty-sub" onclick="adjustStock('${wt.id}','${p.code}',-1)" title="تخفيض"><i class="bi bi-dash"></i></button>
+            <input type="number" class="stock-input" value="${stock}" min="0"
+              onchange="setStock('${wt.id}','${p.code}',this.value)"
+              oninput="setStock('${wt.id}','${p.code}',this.value)">
+            <button class="qty-btn qty-add" onclick="adjustStock('${wt.id}','${p.code}',1)" title="زيادة"><i class="bi bi-plus"></i></button>
+            <span class="stock-unit">عود</span>
+          </div>
+        </td>
+        <td><input type="number" class="min-input" value="${min}" min="0" onchange="setMin('${wt.id}','${p.code}',this.value)"></td>
+        <td><span class="status-badge ${st.cls}" id="status-${wt.id}-${p.code.replace(/[^a-zA-Z0-9]/g,'-')}">${st.label}</span></td>
+        <td style="color:var(--md-outline);font-size:var(--text-xs)">${esc(notes)}</td>
+        <td>
+          <div style="display:flex;gap:var(--space-1)">
+            <button class="btn btn-secondary btn-sm" onclick="openEditModal('${wt.id}','${p.code}')" title="تعديل"><i class="bi bi-pencil-fill"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="openDeleteModal('${wt.id}','${p.code}')" title="حذف"><i class="bi bi-trash3-fill"></i></button>
+          </div>
+        </td>
+      </tr>`;
+    });
+
+    html += `</tbody></table></div>
+        <div class="section-footer">
+          <span>إجمالي قطع ${wt.name}</span>
+          <strong id="footer-${wt.id}">${totalStock} عود</strong>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+  updateStats();
+  updateSummary();
+}
+
+/* ══ STATS ══ */
+function updateStats() {
+  let totalRods=0, low=0, empty=0, totalCapital=0;
+  WINDOW_TYPES.forEach(wt => {
+    const sd = stockData[wt.id]||{};
+    wt.pieces.forEach(p => {
+      const d=sd[p.code]||{}; const s=d.stock??p.stock; const m=d.min??p.min;
+      totalRods+=s; if(s===0)empty++; else if(s<=m)low++;
+      totalCapital += s * getPiecePrice(wt.id, p.code);
+    });
+  });
+  setText('totalRodsDisplay', totalRods);
+  setText('totalCapitalDisplay', totalCapital.toFixed(2) + ' ر.س');
+  setText('lowStockCount', low);
+  setText('emptyCount', empty);
+  setText('headerTotal', totalRods + ' عود');
+
+  const strip = document.getElementById('lowStockAlert');
+  if(low+empty>0) {
+    strip.classList.remove('hidden');
+    setText('alertText', `⚠️ يوجد ${empty} صنف نفذ و ${low} منخفض المخزون — يُنصح بإعادة الطلب`);
+  } else { strip.classList.add('hidden'); }
+}
+
+function updateSummary() {
+  let html = '';
+  WINDOW_TYPES.forEach(wt => {
+    const sd = stockData[wt.id]||{}; let total=0, hasAlert=false, sectionCapital=0, emptyCount=0;
+    wt.pieces.forEach(p => {
+      const d=sd[p.code]||{}; const s=d.stock??p.stock; const m=d.min??p.min;
+      total+=s; if(s===0) emptyCount++; else if(s<=m) hasAlert=true;
+      sectionCapital += s * getPiecePrice(wt.id, p.code);
+    });
+    const alertClass = (hasAlert||emptyCount>0) ? ' alert-row' : '';
+    const statusDot = emptyCount>0
+      ? `<span class="status-badge s-empty" style="font-size:10px;padding:2px 5px">${emptyCount} نفذ</span>`
+      : hasAlert
+      ? `<span class="status-badge s-low" style="font-size:10px;padding:2px 5px">منخفض</span>`
+      : '';
+    html += `<div class="summary-item${alertClass}">
+      <div style="display:flex;align-items:center;gap:.35rem;flex-wrap:wrap">
+        <span>${wt.icon} ${wt.name}</span>
+        ${statusDot}
+      </div>
+      <div style="text-align:left;flex-shrink:0">
+        <strong>${total} عود</strong>
+        <span class="summary-capital">${sectionCapital.toFixed(0)} ر.س</span>
+      </div>
+    </div>`;
+  });
+  document.getElementById('summaryItems').innerHTML = html || '<div style="padding:1rem;text-align:center;color:var(--md-outline);font-size:.85rem">لا توجد بيانات</div>';
+}
+
+/* ══ STOCK ACTIONS ══ */
+function setStock(winId, code, val) {
+  const n = Math.max(0, parseInt(val)||0);
+  ensure(winId, code); stockData[winId][code].stock = n;
+
+  const row = document.getElementById(`row-${winId}-${code.replace(/[^a-zA-Z0-9]/g,'-')}`);
+  if (row) {
+    const unitPrice = getPiecePrice(winId, code);
+    const totalFinancialValue = n * unitPrice;
+    const priceEl = row.querySelector('.piece-price-subtext');
+    if (priceEl) priceEl.textContent = `القيمة: ${totalFinancialValue.toFixed(2)} ر.س (${unitPrice} للعود)`;
+  }
+
+  save(); updateRowBadge(winId, code); updateStats(); updateSummary(); updateSectionBadge(winId);
+}
+
+
+function setMin(winId, code, val) {
+  const n = Math.max(0, parseInt(val)||0);
+  ensure(winId, code); stockData[winId][code].min = n;
+
+  // لا يغيّر min قيمة القيمة المالية، لكن يغيّر الحالة/التنبيه
+  // نحدّث الحالة فوراً ونؤجل إعادة render للأقسام
+  const row = document.getElementById(`row-${winId}-${code.replace(/[^a-zA-Z0-9]/g,'-')}`);
+  save(); updateRowBadge(winId, code); updateStats(); updateSectionBadge(winId);
+}
+
+
+function adjustStock(winId, code, delta) {
+  ensure(winId, code);
+  const d = stockData[winId][code];
+  d.stock = Math.max(0, (d.stock||0) + delta);
+
+  const rowId = `row-${winId}-${code.replace(/[^a-zA-Z0-9]/g,'-')}`;
+  const row = document.getElementById(rowId);
+  if(row) {
+    const inp = row.querySelector('.stock-input');
+    if(inp) inp.value = d.stock;
+
+    // تحديث قيمة السطر مالياً بدون إعادة render
+    const unitPrice = getPiecePrice(winId, code);
+    const totalFinancialValue = d.stock * unitPrice;
+    const priceEl = row.querySelector('.piece-price-subtext');
+    if(priceEl) priceEl.textContent = `القيمة: ${totalFinancialValue.toFixed(2)} ر.س (${unitPrice} للعود)`;
+  }
+
+  save(); updateRowBadge(winId, code); updateStats(); updateSummary(); updateSectionBadge(winId);
+}
+
+
+function ensure(winId, code) {
+  if(!stockData[winId]) stockData[winId] = {};
+  if(!stockData[winId][code]) {
+    const wt = WINDOW_TYPES.find(w=>w.id===winId);
+    const p = wt ? wt.pieces.find(p=>p.code===code) : null;
+    stockData[winId][code] = {stock: p?p.stock:0, min: p?p.min:5, notes:'', price: null};
+  }
+}
+
+let _renderSectionsTimer = null;
+function debouncedRenderSections(query) {
+  if (_renderSectionsTimer) clearTimeout(_renderSectionsTimer);
+  _renderSectionsTimer = setTimeout(() => {
+    _renderSectionsTimer = null;
+    /* لا نُعيد البناء أثناء كتابة المستخدم داخل حقول الجدول — يفقد التركيز */
+    const ae = document.activeElement;
+    const container = document.getElementById('windowSections');
+    if (ae && container && container.contains(ae) && ae.tagName === 'INPUT') return;
+    renderSections(query);
+  }, 180);
+}
+
+function updateRowBadge(winId, code) {
+  const d = stockData[winId][code]||{}; const st = getStatus(d.stock, d.min);
+  const el = document.getElementById(`status-${winId}-${code.replace(/[^a-zA-Z0-9]/g,'-')}`);
+  if(el) { el.className = `status-badge ${st.cls}`; el.textContent = st.label; }
+
+  // لا نُعيد رسم كل الأقسام لكل تعديل؛ نؤجل إعادة render للمرة القادمة بدلًا من ذلك
+  debouncedRenderSections(document.getElementById('searchInput')?.value || '');
+}
+
+
+function updateSectionBadge(winId) {
+  const sd = stockData[winId]||{};
+  const wt = WINDOW_TYPES.find(w=>w.id===winId); if(!wt) return;
+  let total = 0;
+  wt.pieces.forEach(p => { const d=sd[p.code]||{}; total += d.stock??p.stock; });
+  const badge = document.getElementById('badge-'+winId);
+  const footer = document.getElementById('footer-'+winId);
+  if(badge) badge.textContent = total+' عود';
+  if(footer) footer.textContent = total+' عود';
+}
+
+/* ══ MODAL ══ */
+function openAddModal() {
+  editTarget = null;
+  setText('modalTitle','إضافة صنف جديد');
+  document.getElementById('modalWindowType').value = 'sliding';
+  ['modalCode','modalName','modalStock','modalMin','modalNotes','modalPrice'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('modalCode').readOnly = false;
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('modalCode').focus(), 150);
+}
+
+function openEditModal(winId, code) {
+  editTarget = {winId, code};
+  setText('modalTitle','تعديل صنف');
+  const wt = WINDOW_TYPES.find(w=>w.id===winId);
+  const p  = wt ? wt.pieces.find(p=>p.code===code) : null;
+  const d  = (stockData[winId]||{})[code] || {};
+  document.getElementById('modalWindowType').value = winId;
+  document.getElementById('modalCode').value = code;
+  document.getElementById('modalCode').readOnly = true;
+  document.getElementById('modalName').value = p ? p.name : '';
+  document.getElementById('modalStock').value = d.stock ?? (p?p.stock:0);
+  document.getElementById('modalMin').value   = d.min   ?? (p?p.min:5);
+  document.getElementById('modalPrice').value = d.price !== undefined ? d.price : '';
+  document.getElementById('modalNotes').value = d.notes || '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editTarget = null;
+}
+
+function saveModalItem() {
+  const winId = document.getElementById('modalWindowType').value;
+  const code  = document.getElementById('modalCode').value.trim().toUpperCase();
+  const name  = document.getElementById('modalName').value.trim();
+  const stock = parseInt(document.getElementById('modalStock').value)||0;
+  const min   = parseInt(document.getElementById('modalMin').value)||0;
+  const priceRaw = document.getElementById('modalPrice').value;
+  const price = priceRaw !== '' && !isNaN(parseFloat(priceRaw)) ? Math.max(0, parseFloat(priceRaw)) : null;
+  const notes = document.getElementById('modalNotes').value.trim();
+  if(!code||!name) { showToast('الكود والاسم مطلوبان','error'); return; }
+  if(!stockData[winId]) stockData[winId] = {};
+  stockData[winId][code] = {stock, min, notes, price};
+  const wt = WINDOW_TYPES.find(w=>w.id===winId);
+  if(wt && !wt.pieces.find(p=>p.code===code)) wt.pieces.push({code, name, stock, min});
+  else if(wt) { const p = wt.pieces.find(p=>p.code===code); if(p) p.name = name; }
+  save(); closeModal(); renderSections(); showToast('تم الحفظ بنجاح','success');
+}
+
+/* ══ DELETE ══ */
+function openDeleteModal(winId, code) {
+  deleteTarget = {winId, code};
+  const wt = WINDOW_TYPES.find(w=>w.id===winId);
+  const p = wt ? wt.pieces.find(p=>p.code===code) : null;
+  setText('deleteMsg', `هل أنت متأكد من حذف الصنف "${p?p.name:code}" (${code}) من قسم "${wt?wt.name:''}"؟ لا يمكن التراجع.`);
+  document.getElementById('deleteOverlay').classList.add('open');
+}
+
+/* ══ بقية دوال النافذة الفرعية وإدارة النوافذ (تطابق الكود الأصلي) ══ */
+function openWindowManager() {
+  // شحن القائمة المنسدلة للنافذة الحالية في نافذة الإدارة
+  const select = document.getElementById('wmSelectWindow');
+  select.innerHTML = WINDOW_TYPES.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+  loadWmPieces();
+  document.getElementById('winMgrOverlay').classList.add('open');
+}
+function closeWindowManager() { document.getElementById('winMgrOverlay').classList.remove('open'); }
+function switchWmTab(tabIdx) {
+  document.querySelectorAll('.wmgr-tab').forEach((b, i) => {
+    if(i === tabIdx-1) { b.classList.add('active'); b.style.borderBottom = '2px solid var(--gold-400)'; b.style.background = 'var(--md-surface-container-low)'; b.style.color='var(--md-primary)'; }
+    else { b.classList.remove('active'); b.style.borderBottom = '2px solid transparent'; b.style.background = 'transparent'; b.style.color='var(--md-outline)'; }
+  });
+  if(tabIdx === 1) { document.getElementById('wmPane1').style.display='block'; document.getElementById('wmPane2').style.display='none'; }
+  else { document.getElementById('wmPane1').style.display='none'; document.getElementById('wmPane2').style.display='block'; }
+}
+function selectIcon(el) { document.querySelectorAll('.icon-opt').forEach(x=>x.classList.remove('selected')); el.classList.add('selected'); }
+function addWmPieceRow() {
+  const container = document.getElementById('wmPiecesList');
+  const d = document.createElement('div'); d.className = 'piece-row-modal';
+  d.innerHTML = `<input type="text" placeholder="الكود (مثال: FR-V)" class="p-code"><input type="text" placeholder="اسم القطعة" class="p-name"><input type="number" placeholder="المخزون" class="p-stock" value="0"><input type="number" placeholder="التنبيه" class="p-min" value="5"><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()"><i class="bi bi-trash"></i></button>`;
+  container.appendChild(d);
+}
+function loadWmPieces() {
+  const winId = document.getElementById('wmSelectWindow').value;
+  const wt = WINDOW_TYPES.find(w => w.id === winId); if(!wt) return;
+  const container = document.getElementById('wmExistingPieces');
+  const sd = stockData[winId] || {};
+  container.innerHTML = wt.pieces.map(p => {
+    const d = sd[p.code] || {}; const s = d.stock ?? p.stock; const m = d.min ?? p.min;
+    return `<div class="piece-row-modal"><strong>${esc(p.code)}</strong><span>${esc(p.name)}</span><input type="number" value="${s}" onchange="setStock('${winId}','${p.code}',this.value)"><input type="number" value="${m}" onchange="setMin('${winId}','${p.code}',this.value)"><span></span></div>`;
+  }).join('');
+}
+function addWmExistingPieceRow() {
+  const winId = document.getElementById('wmSelectWindow').value;
+  // Remove existing inline form if any
+  const existing = document.getElementById('addPieceInlineForm');
+  if(existing) { existing.remove(); return; }
+  const container = document.getElementById('wmExistingPieces').parentElement;
+  const form = document.createElement('div');
+  form.id = 'addPieceInlineForm';
+  form.className = 'add-piece-form';
+  form.innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label>كود القطعة</label><input type="text" class="form-control" id="apCode" placeholder="مثال: FR-H" style="text-transform:uppercase"></div>
+      <div class="form-group"><label>اسم القطعة</label><input type="text" class="form-control" id="apName" placeholder="مثال: حلق أفقي"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>الكمية الابتدائية</label><input type="number" class="form-control" id="apStock" value="0" min="0"></div>
+      <div class="form-group"><label>الحد الأدنى</label><input type="number" class="form-control" id="apMin" value="5" min="0"></div>
+    </div>
+    <div class="add-piece-form-actions">
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('addPieceInlineForm').remove()">إلغاء</button>
+      <button class="btn btn-primary btn-sm" onclick="confirmAddWmPiece('${winId}')"><i class="bi bi-check2"></i> إضافة</button>
+    </div>`;
+  container.insertBefore(form, document.getElementById('wmExistingPieces'));
+  document.getElementById('apCode').focus();
+}
+
+function confirmAddWmPiece(winId) {
+  const code = (document.getElementById('apCode').value||'').trim().toUpperCase();
+  const name = (document.getElementById('apName').value||'').trim();
+  const stock = parseInt(document.getElementById('apStock').value)||0;
+  const min   = parseInt(document.getElementById('apMin').value)||5;
+  if(!code || !name) { showToast('الكود والاسم مطلوبان','error'); return; }
+  const wt = WINDOW_TYPES.find(w => w.id === winId);
+  if(wt) {
+    if(wt.pieces.find(p=>p.code===code)) { showToast('الكود موجود مسبقاً!','error'); return; }
+    wt.pieces.push({code, name, stock, min});
+    ensure(winId, code);
+    stockData[winId][code].stock = stock;
+    stockData[winId][code].min = min;
+    save();
+    document.getElementById('addPieceInlineForm').remove();
+    loadWmPieces();
+    showToast('تمت إضافة القطعة بنجاح','success');
+  }
+}
+function saveWindowManager() {
+  const name = document.getElementById('wmWinName').value.trim();
+  const id = document.getElementById('wmWinId').value.trim();
+  const desc = document.getElementById('wmWinDesc').value.trim();
+  const icon = document.querySelector('.icon-opt.selected').getAttribute('data-icon');
+  if(id && name) {
+    if(WINDOW_TYPES.find(w=>w.id===id)) { showToast('معرّف النافذة موجود مسبقاً!','error'); return; }
+    const newWin = { id, name, icon, iconClass:'wi-fixed', desc, pieces:[] };
+    document.querySelectorAll('#wmPiecesList .piece-row-modal').forEach(row => {
+      const c = row.querySelector('.p-code').value.trim().toUpperCase();
+      const n = row.querySelector('.p-name').value.trim();
+      const s = parseInt(row.querySelector('.p-stock').value)||0;
+      const m = parseInt(row.querySelector('.p-min').value)||0;
+      if(c && n) { newWin.pieces.push({code:c, name:n, stock:s, min:m}); if(!stockData[id]) stockData[id]={}; stockData[id][c]={stock:s,min:m,notes:'',price:null}; }
+    });
+    WINDOW_TYPES.push(newWin);
+    save(); showToast('تم إضافة نوع النافذة بنجاح','success');
+  }
+  closeWindowManager(); renderSections();
+}
+
+function closeDeleteModal() { document.getElementById('deleteOverlay').classList.remove('open'); deleteTarget = null; }
+function confirmDelete() {
+  if(!deleteTarget) return;
+  const {winId, code} = deleteTarget;
+  if(stockData[winId]) delete stockData[winId][code];
+  const wt = WINDOW_TYPES.find(w=>w.id===winId);
+  if(wt) { const idx = wt.pieces.findIndex(p=>p.code===code); if(idx!==-1) wt.pieces.splice(idx,1); }
+  save(); closeDeleteModal(); renderSections(); showToast('تم حذف الصنف','warning');
+}
+
+/* ══ FILTER ══ */
+function filterSections() { renderSections(document.getElementById('searchInput').value); }
+
+function toggleLowOnly() {
+  showLowOnly = !showLowOnly;
+  const btn = document.getElementById('lowOnlyBtn');
+  btn.innerHTML = showLowOnly ? '<i class="bi bi-grid"></i> عرض الكل' : '<i class="bi bi-exclamation-triangle"></i> عرض المنخفض';
+  renderSections(document.getElementById('searchInput').value);
+}
+
+/* ══ BULK ACTIONS ══ */
+function resetAllStock() {
+  showConfirm(
+    '⚠️ إعادة تعيين المخزون',
+    'هل أنت متأكد من إعادة تعيين جميع الكميات إلى صفر؟ لا يمكن التراجع عن هذا الإجراء.',
+    'إعادة تعيين',
+    true,
+    function() {
+      WINDOW_TYPES.forEach(wt => {
+        if(!stockData[wt.id]) stockData[wt.id] = {};
+        wt.pieces.forEach(p => { if(stockData[wt.id][p.code]) stockData[wt.id][p.code].stock = 0; });
+      });
+      save(); renderSections(); showToast('تم إعادة تعيين المخزون','warning');
+    }
+  );
+}
+
+function fillDefaults() {
+  const defs = {
+    sliding:     {'FR-H':20,'FR-V':20,'SH-W':30,'SH-H':30,'KB-S':15},
+    casement:    {'FR-H':15,'FR-V':15,'CA-DH':20,'CA-DV':20,'CA-H':18,'CA-V':18},
+    pushout:     {'FR-H':12,'FR-V':12,'PO-DH':16,'PO-DV':16,'PO-H':14,'PO-V':14},
+    fixed:       {'FR-H':25,'FR-V':25},
+    divided:     {'FR-H':10,'FR-V':10,'ML-V':6,'ML-CH':6,'ML-H':6,'ML-CV':6},
+    door:        {'FR-H':8,'FR-V':8,'MS-V':5,'MS-H':5,'DR-SV':10,'DR-KH':6,'DR-KB':6},
+    handrail:    {'HR-V':15,'HR-HT':8,'HR-HB':8},
+    structure:   {'ST-H':10,'ST-V':10,'ST-TH':8,'ST-TV':8,'ST-CH':8,'ST-CV':8},
+    curtainwall: {'CW-MV':8,'CW-MH':8,'CW-CV':8,'CW-CH':8,'CW-BR':6}
+  };
+  WINDOW_TYPES.forEach(wt => {
+    const d = defs[wt.id];
+    if (!d) return;
+    if (!stockData[wt.id]) stockData[wt.id] = {};
+    wt.pieces.forEach(p => {
+      if (!stockData[wt.id][p.code]) stockData[wt.id][p.code] = {stock:0, min:p.min, notes:'', price:null};
+      stockData[wt.id][p.code].stock = d[p.code] ?? stockData[wt.id][p.code].stock;
+    });
+  });
+  save();
+  renderSections();
+  showToast('تم تعبئة الكميات الافتراضية', 'success');
+}
+
+/* ══ MODAL WINDOW TYPE SELECT — populate options ══ */
+function populateModalWindowTypeSelect() {
+  const sel = document.getElementById('modalWindowType');
+  if (!sel) return;
+  sel.innerHTML = WINDOW_TYPES.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+}
+
+/* ══ EXPORT PDF ══ */
+function exportPDF() {
+  const btn = document.querySelector('[onclick="exportPDF()"]');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split"></i> جاري...'; }
+
+  const jsPDFScript = document.createElement('script');
+  jsPDFScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  jsPDFScript.onload = function() {
+    const autoTableScript = document.createElement('script');
+    autoTableScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js';
+    autoTableScript.onload = function() { _generatePDF(); };
+    autoTableScript.onerror = function() {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-file-earmark-pdf-fill"></i> PDF'; }
+      showToast('تعذّر تحميل مكتبة PDF — تحقق من الاتصال', 'error');
+    };
+    document.head.appendChild(autoTableScript);
+  };
+  jsPDFScript.onerror = function() {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-file-earmark-pdf-fill"></i> PDF'; }
+    showToast('تعذّر تحميل مكتبة PDF — تحقق من الاتصال', 'error');
+  };
+  // تجنب إعادة التحميل إذا كانت مكتبة jsPDF موجودة مسبقاً
+  if (window.jspdf && window.jspdf.jsPDF) {
+    _generatePDF();
+  } else {
+    document.head.appendChild(jsPDFScript);
+  }
+}
+
+function _generatePDF() {
+  const btn = document.querySelector('[onclick="exportPDF()"]');
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+    // حساب إحصائيات المخزون
+    let totalRods = 0, totalValue = 0, lowCount = 0, emptyCount = 0;
+    WINDOW_TYPES.forEach(wt => {
+      const sd = stockData[wt.id] || {};
+      wt.pieces.forEach(p => {
+        const d = sd[p.code] || {};
+        const qty = Number(d.stock) || 0;
+        const price = getPiecePrice(wt.id, p.code);
+        totalRods += qty;
+        totalValue += qty * price;
+        if (qty === 0) emptyCount++;
+        else if (qty <= (Number(d.min) || p.min)) lowCount++;
+      });
+    });
+
+    const dateStr = new Date().toLocaleDateString('ar-SA');
+    const pageW = doc.internal.pageSize.getWidth();
+
+    // عنوان الصفحة
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.setTextColor(27, 94, 50);
+    doc.text('East Innovations | Inventory Report', pageW / 2, 16, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(100);
+    doc.text('Inventory Report — ' + dateStr, pageW / 2, 22, { align: 'center' });
+
+    // بطاقات الإحصائيات
+    const stats = [
+      { label: 'Total Rods', value: totalRods.toLocaleString() },
+      { label: 'Capital (SAR)', value: totalValue.toLocaleString('en', {maximumFractionDigits:0}) },
+      { label: 'Low Stock', value: lowCount.toString() },
+      { label: 'Empty', value: emptyCount.toString() }
+    ];
+    const chipW = 55, chipH = 12, chipY = 26, chipGap = 8;
+    const chipStartX = (pageW - (stats.length * chipW + (stats.length - 1) * chipGap)) / 2;
+    stats.forEach((s, i) => {
+      const x = chipStartX + i * (chipW + chipGap);
+      doc.setFillColor(241, 247, 243);
+      doc.setDrawColor(191, 207, 196);
+      doc.roundedRect(x, chipY, chipW, chipH, 3, 3, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(27, 94, 50);
+      doc.text(s.value, x + chipW / 2, chipY + 7, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(111, 133, 120);
+      doc.text(s.label, x + chipW / 2, chipY + 11, { align: 'center' });
+    });
+
+    let currentY = chipY + chipH + 6;
+
+    // جدول لكل نوع نافذة
+    WINDOW_TYPES.forEach(wt => {
+      const sd = stockData[wt.id] || {};
+      const rows = [];
+      wt.pieces.forEach(p => {
+        const d = sd[p.code] || {};
+        const qty = Number(d.stock) || 0;
+        const min = Number(d.min) || p.min;
+        const price = getPiecePrice(wt.id, p.code);
+        const total = qty * price;
+        let status = qty === 0 ? 'Empty' : qty <= min ? 'Low' : 'OK';
+        rows.push([p.code, p.name, qty.toString(), min.toString(), price.toFixed(0) + ' SAR', total.toFixed(0) + ' SAR', status]);
+      });
+      if (!rows.length) return;
+
+      // check page space
+      if (currentY + rows.length * 7 + 16 > doc.internal.pageSize.getHeight() - 10) {
+        doc.addPage();
+        currentY = 15;
+      }
+
+      // section header
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(27, 94, 50);
+      doc.text(wt.name + ' (' + wt.id + ')', 14, currentY + 4);
+      currentY += 7;
+
+      doc.autoTable({
+        startY: currentY,
+        head: [['Code', 'Part Name', 'Stock', 'Min', 'Unit Price', 'Total Value', 'Status']],
+        body: rows,
+        theme: 'grid',
+        styles: { fontSize: 8, cellPadding: 2, font: 'helvetica', halign: 'center' },
+        headStyles: { fillColor: [27, 94, 50], textColor: 255, fontStyle: 'bold' },
+        columnStyles: { 1: { halign: 'right' } },
+        didParseCell: function(data) {
+          if (data.column.index === 6 && data.section === 'body') {
+            const v = data.cell.raw;
+            if (v === 'Empty') { data.cell.styles.textColor = [186, 26, 26]; data.cell.styles.fontStyle = 'bold'; }
+            else if (v === 'Low') { data.cell.styles.textColor = [138, 98, 0]; data.cell.styles.fontStyle = 'bold'; }
+            else { data.cell.styles.textColor = [13, 122, 69]; }
+          }
+        },
+        margin: { left: 14, right: 14 }
+      });
+
+      currentY = doc.lastAutoTable.finalY + 6;
+    });
+
+    // footer
+    const pages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(150);
+      doc.text('East Innovations | ابتكارات الشرق — Page ' + i + ' / ' + pages, pageW / 2, doc.internal.pageSize.getHeight() - 5, { align: 'center' });
+    }
+
+    const filename = 'inventory-' + new Date().toISOString().slice(0, 10) + '.pdf';
+    doc.save(filename);
+    showToast('تم تصدير PDF بنجاح ✔', 'success');
+  } catch(err) {
+    showToast('خطأ في إنشاء PDF: ' + err.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-file-earmark-pdf-fill"></i> PDF'; }
+  }
+}
+
+/* ══ PAGE INIT ══ */
+(function pageInit() {
+  load();
+  initSync();
+  populateModalWindowTypeSelect();
+  renderSections();
+  updateStats();
+})();
+
+</script>
+
+<script>
+/**
+ * Stock.html — Event Listeners (بديل الـ inline onclick)
+ * يُعالج جميع الأزرار الثابتة عبر addEventListener
+ * متوافق مع CSP ويُسهّل الاختبار الآلي
+ */
+(function () {
+  'use strict';
+  function _on(id, fn) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', fn);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    _on('stockPrintBtn',          function () { printPage(); });
+    _on('stockPrintBtnSidebar',   function () { printPage(); });
+    _on('stockAddBtnTop',         function () { openAddModal(); });
+    _on('stockAddBtnSidebar',     function () { openAddModal(); });
+    _on('stockWmBtn',             function () { openWindowManager(); });
+    _on('stockExportPdfBtn',      function () { exportPDF(); });
+    _on('stockExportJsonBtnTop',  function () { exportJSON(); });
+    _on('stockExportJsonBtnSidebar', function () { exportJSON(); });
+    _on('lowOnlyBtn',             function () { toggleLowOnly(); });
+    _on('stockResetBtn',          function () { resetAllStock(); });
+    _on('stockFillDefaultsBtn',   function () { fillDefaults(); });
+    _on('confirmCancelBtn',       function () { closeConfirm(); });
+    _on('stockModalCloseBtn',     function () { closeModal(); });
+    _on('stockModalCancelBtn',    function () { closeModal(); });
+    _on('stockModalSaveBtn',      function () { saveModalItem(); });
+    _on('stockWmCloseBtn',        function () { closeWindowManager(); });
+  });
+}());
+</script>
+
+<footer class="fx" id="footer" role="contentinfo">
+  <div class="fx-ruler-a"></div>
+    <div class="fx-ruler-f"></div>
+  </div>
+
+  <div class="fx-hero">
+    <div class="fx-brand">
+      <div>
+        <div class="fx-logo-row">
+          <div>
+            <div class="fx-name-ar">ابتكارات الشرق</div>
+            <div class="fx-name-en">East Innovations</div>
+          </div>
+          <div class="ei-brand__icon" aria-hidden="true">
+            <div class="ei-icon-top">
+              <div class="ei-door"><span class="ei-door__knob"></span></div>
+              <div class="ei-sep"></div>
+              <div class="ei-grid">
+                <span class="ei-grid__v"></span>
+                <span class="ei-grid__h"></span>
+              </div>
+            </div>
+            <div class="ei-icon-base">
+              <span class="ei-base__wide"></span>
+              <span class="ei-base__narrow"></span>
+            </div>
+          </div>
+        </div>
+        <p class="fx-desc">نضع بين أيديكم خبرة هندسية تمتد لسنوات، في حلول ألومنيوم وزجاج تجمع بين المتانة والتصميم العصري.</p>
+      </div>
+
+      <div class="fx-socials">
+        <a class="fx-sc" href="#" aria-label="LinkedIn"><i class="ti ti-brand-linkedin" aria-hidden="true"></i></a>
+        <a class="fx-sc" href="#" aria-label="Twitter X"><i class="ti ti-brand-x" aria-hidden="true"></i></a>
+        <a class="fx-sc" href="#" aria-label="Instagram"><i class="ti ti-brand-instagram" aria-hidden="true"></i></a>
+      </div>
+    </div>
+
+    <div class="fx-links-panel">
+      <div class="fx-lp">
+        <div class="fx-head"><i class="ti ti-layout-grid fx-head-icon" aria-hidden="true"></i><span class="fx-head-text">الخدمات</span></div>
+        <ul class="fx-ll">
+          <li><a href="#"><i class="ti ti-home fx-lic" aria-hidden="true"></i>الرئيسية</a></li>
+          <li><a href="index.html"><i class="ti ti-chart-bar fx-lic" aria-hidden="true"></i>الكشوف والتقارير</a></li>
+          <li><a href="#"><i class="ti ti-settings fx-lic" aria-hidden="true"></i>الأنظمة الهندسية</a></li>
+          <li><a href="#"><i class="ti ti-bulb fx-lic" aria-hidden="true"></i>طلب ميزة جديدة</a></li>
+        </ul>
+      </div>
+      <div class="fx-lp">
+        <div class="fx-head"><i class="ti ti-lifebuoy fx-head-icon" aria-hidden="true"></i><span class="fx-head-text">الدعم</span></div>
+        <ul class="fx-ll">
+          <li><a href="tel:0557575418"><i class="ti ti-headset fx-lic" aria-hidden="true"></i>الدعم الفني المباشر</a></li>
+          <li><a href="#"><i class="ti ti-shield fx-lic" aria-hidden="true"></i>سياسة الخصوصية</a></li>
+          <li><a href="#"><i class="ti ti-file-text fx-lic" aria-hidden="true"></i>الشروط والأحكام</a></li>
+          <li><a href="#"><i class="ti ti-book fx-lic" aria-hidden="true"></i>دليل المستخدم</a></li>
+        </ul>
+      </div>
+      <div class="fx-lp">
+        <div class="fx-head"><i class="ti ti-map-pin fx-head-icon" aria-hidden="true"></i><span class="fx-head-text">تواصل</span></div>
+        <ul class="fx-ll">
+          <li><a href="#"><i class="ti ti-building fx-lic" aria-hidden="true"></i>الرياض، المملكة العربية السعودية</a></li>
+          <li><a href="#"><i class="ti ti-id-badge fx-lic" aria-hidden="true"></i>س.ت 1010172883</a></li>
+          <li><a href="#"><i class="ti ti-receipt-tax fx-lic" aria-hidden="true"></i>ض.ق 300066273500003</a></li>
+          <li><a href="#"><i class="ti ti-help-circle fx-lic" aria-hidden="true"></i>الأسئلة الشائعة</a></li>
+        </ul>
+        <div class="fx-subscribe" style="margin-top:0.9rem;">
+          <div class="fx-nl-title">النشرة البريدية</div>
+          <div class="fx-nl-sub">اشترك لتصلك أحدث المعايير الهندسية</div>
+          <div class="fx-nl-form">
+            <input type="email" placeholder="أدخل بريدك الإلكتروني" aria-label="البريد الإلكتروني" />
+            <button type="button" aria-label="اشتراك"><i class="ti ti-send" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fx-copyright">
+    <span>© 2026 شركة ابتكارات الشرق المحدودة · جميع الحقوق محفوظة</span>
+    <div class="fx-ver"><span class="fx-ver-dot"></span>v2.4.0</div>
+  </div>
+
+</footer>
+</body>
+</html>

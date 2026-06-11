@@ -1,0 +1,64 @@
+/* ============================================================================
+   stock-v2.css — مواءمة صفحة المخزون مع التصميم الجديد v12
+   يُحمَّل بعد stock-page.css ويفرض الهوية الجديدة دون تغيير الوظائف
+   ============================================================================ */
+
+:root {
+  --bg-floor: #f4f6f4;
+  --surface-card-border: #e2e8e3;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+}
+
+body { font-family: 'Noto Kufi Arabic', 'Tajawal', system-ui, sans-serif; }
+
+/* الترويسة — نفس هوية الشريط الجانبي في التطبيق الرئيسي */
+.page-header {
+  background: linear-gradient(170deg, #0a0f0d 0%, #11201a 70%, #0d3018 100%) !important;
+  border-bottom: none !important;
+  box-shadow: 0 2px 12px rgba(10, 15, 13, .25);
+}
+.page-header .nav-link { color: #c2d2c6 !important; border-radius: 12px; }
+.page-header .nav-link:hover { color: #fff !important; background: rgba(255, 255, 255, .08) !important; }
+.page-header .nav-link.active,
+.page-header .nav-link[aria-current="page"] { background: #1b5e32 !important; color: #fff !important; }
+
+/* البطاقات */
+.card, .panel, .stat-card, .inv-table-wrap {
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--surface-card-border) !important;
+  box-shadow: 0 1px 3px rgba(10, 15, 13, .07) !important;
+}
+
+/* الأزرار */
+.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger {
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+}
+.btn-primary { background: #1b5e32 !important; }
+.btn-primary:hover { background: #237a41 !important; }
+
+/* الجداول */
+.inv-table th {
+  background: #f7faf8 !important;
+  color: #51635a !important;
+  font-size: .68rem !important;
+  font-weight: 800 !important;
+}
+.inv-table tbody tr:hover { background: #f1f8f3 !important; }
+
+/* الحقول */
+.form-control {
+  border-radius: 12px !important;
+  border: 1.5px solid #c8d4cb !important;
+}
+.form-control:focus {
+  border-color: #237a41 !important;
+  box-shadow: 0 0 0 3px #ddeee3 !important;
+}
+
+/* النوافذ المنبثقة */
+.modal, .confirm-dialog, .delete-dialog {
+  border-radius: 16px !important;
+  box-shadow: 0 12px 40px rgba(10, 15, 13, .16) !important;
+}
