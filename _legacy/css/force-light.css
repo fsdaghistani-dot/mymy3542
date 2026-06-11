@@ -1,0 +1,43 @@
+/* Force light theme variables to override compiled dark rules */
+:root, .dark-theme, html {
+  --color-bg: #F8F8F5 !important;
+  --color-bg-secondary: #FFFFFF !important;
+  --color-surface: #FFFFFF !important;
+  --color-surface-subtle: #F2F5F1 !important;
+  --color-surface-alt: #F6F8F6 !important;
+  --color-border: #E8E8E3 !important;
+  --color-border-subtle: #E8E8E3 !important;
+  --color-text-main: #111111 !important;
+  --color-text-primary: #111111 !important;
+  --color-text-secondary: #555550 !important;
+  --color-text-muted: #888885 !important;
+  --md-surface: #FFFFFF !important;
+  color-scheme: light !important;
+  background-color: var(--color-bg) !important;
+  color: var(--color-text-main) !important;
+}
+
+/* Ensure panels and cards stay light */
+.card, .panel, .insight-card, #invoice-preview-section table {
+  background: var(--color-surface) !important;
+  color: var(--color-text-main) !important;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06) !important;
+}
+
+/* Make table headers readable */
+th {
+  background-color: var(--color-surface-subtle) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Also override inside prefers-color-scheme: dark to beat compiled rules */
+@media (prefers-color-scheme: dark) {
+  :root, .dark-theme, html {
+    --color-bg: #F8F8F5 !important;
+    --color-surface: #FFFFFF !important;
+    --color-surface-subtle: #F2F5F1 !important;
+    --color-border: #E8E8E3 !important;
+    --color-text-main: #111111 !important;
+    color-scheme: light !important;
+  }
+}

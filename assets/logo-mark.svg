@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 104" role="img" aria-label="ابتكارات الشرق" shape-rendering="geometricPrecision">
+  <defs>
+    <!-- Gold gradients -->
+    <linearGradient id="gDoor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#FFE066"/>
+      <stop offset="45%"  stop-color="#F5B800"/>
+      <stop offset="100%" stop-color="#B8860B"/>
+    </linearGradient>
+    <linearGradient id="gWinStroke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#FFD740"/>
+      <stop offset="100%" stop-color="#C8960C"/>
+    </linearGradient>
+    <linearGradient id="gBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#2D7A3A"/>
+      <stop offset="100%" stop-color="#0f3d22"/>
+    </linearGradient>
+    <linearGradient id="gDoorShine" x1="0%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%"  stop-color="rgba(255,255,255,0.28)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </linearGradient>
+    <!-- Subtle drop shadow filter -->
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#B8860B" flood-opacity="0.35"/>
+    </filter>
+    <filter id="shadowBlue" x="-8%" y="-8%" width="116%" height="116%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#0f3d22" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- ── DOOR ── -->
+  <rect x="2" y="2" width="52" height="68" rx="4" fill="url(#gDoor)" filter="url(#shadow)"/>
+  <!-- Shine overlay on door -->
+  <rect x="2" y="2" width="52" height="68" rx="4" fill="url(#gDoorShine)"/>
+  <!-- Door knob -->
+  <circle cx="41" cy="36" r="4" fill="white" opacity="0.85"/>
+  <circle cx="41" cy="36" r="2.2" fill="#F5B800" opacity="0.6"/>
+
+  <!-- ── DIVIDER BAR ── -->
+  <rect x="57" y="8" width="5" height="56" rx="2.5" fill="url(#gDoor)" opacity="0.9"/>
+
+  <!-- ── WINDOW ── -->
+  <rect x="64" y="2" width="54" height="68" rx="4" fill="rgba(255,216,0,0.07)" stroke="url(#gWinStroke)" stroke-width="4" filter="url(#shadow)"/>
+  <!-- Window cross -->
+  <line x1="64" y1="36" x2="118" y2="36" stroke="url(#gWinStroke)" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="91" y1="3"  x2="91" y2="69"  stroke="url(#gWinStroke)" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- ── BLUE BASE ── -->
+  <rect x="2"  y="76" width="78" height="24" rx="4" fill="url(#gBlue)" filter="url(#shadowBlue)"/>
+  <rect x="84" y="76" width="34" height="24" rx="4" fill="url(#gBlue)" filter="url(#shadowBlue)"/>
+  <!-- Shine on base -->
+  <rect x="2"  y="76" width="78" height="10" rx="4" fill="rgba(255,255,255,0.08)"/>
+  <rect x="84" y="76" width="34" height="10" rx="4" fill="rgba(255,255,255,0.08)"/>
+</svg>

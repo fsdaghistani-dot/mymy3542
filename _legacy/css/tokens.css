@@ -1,0 +1,350 @@
+/**
+ * Design System — v3 Maximum | Material 3 inspired tokens
+ * ابتكارات الشرق | EAST INNOVATIONS
+ * Brand colors aligned with official logo: Gold #F5A823 · Navy #14213D
+ */
+
+:root {
+  /* Brand — Logo-accurate palette: Ink, Gold, Navy, Sand */
+  --ink: #0a0f0d;
+  --ink-950: #020604;
+  --ink-900: #0a0f0d;
+  --ink-800: #141a16;
+  --ink-700: #1e2521;
+  --ink-600: #28302a;
+  --ink-500: #323b34;
+  --ink-400: #3c463e;
+  --ink-300: #465148;
+  --ink-200: #505c52;
+  --ink-100: #5a675c;
+  --ink-50: #647266;
+
+  /* Gold — from logo Ei square (#F5A823 core) */
+  --gold: #d49614;
+  --gold-500: #d49614;
+  --gold-rgb: 212,150,20;
+  --gold-400: #E89A10;
+  --gold-300: #F5A823;
+  --gold-200: #F9C55A;
+  --gold-100: #FCDFA0;
+  --gold-50: #FEF3D0;
+
+  /* Navy — from logo grid squares (#14213D core) */
+  --navy: #14213D;
+  --navy-900: #0D1628;
+  --navy-800: #14213D;
+  --navy-700: #1C2B52;
+  --navy-600: #243668;
+  --navy-500: #2D4280;
+  --navy-400: #4A629B;
+
+  --sand: #f5f0e6;
+  --sand-500: #f5f0e6;
+  --sand-400: #f8f4ec;
+  --sand-300: #fbf7f2;
+  --sand-200: #fefaf8;
+  --sand-100: #ffffff;
+
+  --bg-floor: #F8F8F5;
+  --surface-card: #FFFFFF;
+  --surface-card-border: #E8E8E3;
+  --surface-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --surface-modal-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --text-primary: #111111;
+  --text-secondary: #555550;
+  --text-tertiary: #888885;
+  --text-muted: #AAAAAA;
+  --accent-border: #b98b14;
+  --accent-icon: #b98b14;
+  --brand-visual-dna: "Ink #0a0f0d, Gold #b98b14, Sand #f5f0e6";
+
+  /* Surface gradient scale */
+  --surface-0: #ffffff;
+  --surface-1: #f8f9f7;
+  --surface-2: #f1f4f0;
+  --surface-3: #e8ede9;
+  --surface-4: #dfe6e0;
+
+  --md-primary: #1b5e32;
+  --md-primary-container: #c8e6cf;
+  --md-on-primary: #ffffff;
+  --md-on-primary-container: #0a2e16;
+
+  --md-secondary: var(--gold);
+  --md-secondary-container: var(--gold-200);
+  --md-on-secondary: #ffffff;
+  --md-on-secondary-container: #3d2e00;
+
+  --md-tertiary: #006874;
+  --md-tertiary-container: #c2f0f7;
+  --md-on-tertiary: #ffffff;
+
+  /* Semantic */
+  --md-error: #ba1a1a;
+  --md-error-container: #ffdad6;
+  --md-on-error: #ffffff;
+  --md-success: #0d7a45;
+  --md-success-container: #d4edda;
+  --md-warning: #8a6200;
+  --md-warning-container: #fff0c2;
+  --md-info: #006494;
+  --md-info-container: #cce5ff;
+
+  /* Surface — Light (default) */
+  --md-surface: #f7faf8;
+  --md-surface-dim: #e8f0eb;
+  --md-surface-bright: #ffffff;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f1f7f3;
+  --md-surface-container: #e8f0eb;
+  --md-surface-container-high: #dfe8e2;
+  --md-surface-container-highest: #d4ded7;
+
+  --md-on-surface: #0f1f14;
+  --md-on-surface-variant: #3f5246;
+  --md-outline: #6f8578;
+  --md-outline-variant: #bfcfc4;
+
+  /* Typography — Noto Kufi Arabic as primary display font */
+  --font-display: 'Noto Kufi Arabic', system-ui, sans-serif;
+  --font-body: 'Tajawal', system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  /* Spacing — 4px base */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Shape — M3 rounded corners */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+
+  /* Elevation */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(15, 31, 20, 0.06), 0 1px 3px rgba(15, 31, 20, 0.08);
+  --elevation-2: 0 2px 6px rgba(15, 31, 20, 0.08), 0 4px 12px rgba(15, 31, 20, 0.06);
+  --elevation-3: 0 4px 12px rgba(15, 31, 20, 0.1), 0 8px 24px rgba(15, 31, 20, 0.08);
+  --elevation-4: 0 8px 24px rgba(15, 31, 20, 0.12), 0 16px 40px rgba(15, 31, 20, 0.08);
+  --elevation-gold: 0 4px 16px rgba(179, 139, 25, 0.28);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 350ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1.4);
+
+  /* Layout */
+  --header-height: 88px;
+  --sidebar-width: 300px;
+  --container-max: 1280px;
+  --container-padding: var(--space-6);
+
+  /* Component aliases (backward compat) - essential only */
+  --border: var(--md-outline-variant);
+  --border-color: var(--md-outline-variant);
+  --border-s: var(--md-outline);
+  --border-accent: rgba(185, 139, 20, 0.45);
+  --border-gold: rgba(185, 139, 20, 0.5);
+  --accent-light: rgba(27, 94, 50, 0.1);
+  --success: var(--md-success);
+  --error: var(--md-error);
+  --atomic-unit: 4px;
+  --grid-columns: 12;
+  --grid-gap: 20px;
+  --row-rhythm: 24px;
+  --content-max-width: 1280px;
+  --content-padding-x: 24px;
+  --content-padding-y: 24px;
+  --touch-target-size: 44px;
+  --font-size-label: 0.875rem;
+  --font-size-button: 0.95rem;
+  --line-height-body: 1.6;
+  --card-radius: 16px;
+  --surface-border: 1px solid #E8E8E3;
+  --focus-ring: 2px solid rgba(185, 139, 20, 0.35);
+  --transition-standard: 180ms ease-out;
+  --transition-fast: 120ms ease-out;
+  --transition-slow: 280ms ease-out;
+  --shadow-surface: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-dialog: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --chrome-primary: var(--ink-900);
+  --chrome-accent: var(--gold);
+  --chrome-accent-muted: rgba(185, 139, 20, 0.14);
+  --brand-visual-dna: "Ink #0a0f0d, Gold #b98b14, Sand #f5f0e6";
+  /* Legacy aliases for bundle.min.js compatibility */
+  --green-950: #020b04;
+  --txt: var(--md-on-surface);
+  --txt-2: var(--md-on-surface-variant);
+  --txt-m: var(--md-outline);
+  --bg-surface: var(--md-surface-container-lowest);
+}
+
+/* Light-only theme */
+.light-theme {
+  color-scheme: light;
+}
+
+.light-theme {
+  --bg-primary: #F8F8F5;
+  --bg-secondary: #FFFFFF;
+  --color-bg: #F8F8F5;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F2F5F1;
+  --color-border: #E8E8E3;
+  --color-border-subtle: #E8E8E3;
+  --color-text-main: #111111;
+  --color-text-primary: #111111;
+  --color-text-secondary: #555550;
+  --color-text-muted: #888885;
+  --md-surface: #FFFFFF;
+  --md-surface-dim: #F7F7F7;
+  --md-surface-bright: #FFFFFF;
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low: #F7F7F7;
+  --md-surface-container: #F8F8F5;
+  --md-surface-container-high: #F3F6F1;
+  --md-surface-container-highest: #F1F5EF;
+  --md-on-surface: #111111;
+  --md-on-surface-variant: #555550;
+  --md-outline: #BFCFC4;
+  --md-outline-variant: #DDE4DF;
+  color-scheme: light;
+}
+
+html {
+  background: var(--bg-floor);
+}
+
+body {
+  background: var(--bg-floor);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding: var(--content-padding-y) var(--content-padding-x);
+}
+
+.panel,
+.card,
+.summary-panel,
+.workspace-toolbar,
+.header-actions-dropdown__panel,
+.quick-add-modal__dialog {
+  background: var(--surface-card);
+  border: var(--surface-border);
+  box-shadow: var(--shadow-surface);
+  border-radius: var(--card-radius);
+}
+
+  .quick-add-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: rgba(10, 14, 24, 0.7);
+    backdrop-filter: blur(14px);
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+
+  .quick-add-modal.hidden {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .quick-add-modal.active {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .quick-add-modal__dialog {
+    width: min(760px, 100%);
+    max-width: 100%;
+    padding: 1.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .quick-add-modal__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .quick-add-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 640px) {
+    .quick-add-modal__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+.button,
+button,
+.form-control,
+.sys-fast-btn,
+.nav-link {
+  min-height: var(--touch-target-size);
+  transition: background-color var(--transition-standard), border-color var(--transition-standard), color var(--transition-standard), box-shadow var(--transition-standard);
+}
+
+.button {
+  border-radius: 12px;
+}
+
+.button--ghost,
+.header-actions-dropdown__panel button,
+.sys-fast-btn {
+  border: 1px solid var(--color-border);
+}
+
+.flow-stepper {
+  gap: 12px;
+}
+
+[aria-live],
+.alert,
+.toast {
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}

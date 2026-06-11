@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f0d">
+  <meta name="description" content="حاسبة الألومنيوم والنوافذ — ابتكارات الشرق | نظام إدارة عروض الأسعار والفواتير والمشاريع للقطاع الصناعي">
+  <title>ابتكارات الشرق | حاسبة الألومنيوم والنوافذ</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ابتكارات الشرق">
+  <link rel="apple-touch-icon" href="assets/logo-mark.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ابتكارات الشرق | حاسبة الألومنيوم والنوافذ">
+  <meta property="og:description" content="نظام متكامل لإدارة عروض الأسعار والفواتير وكشوف القص لمقاولي الألومنيوم والزجاج">
+  <meta property="og:image" content="assets/logo-full.svg">
+  <meta property="og:locale" content="ar_SA">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="assets/css/app-v2.css?v=9">
+
+  <script>
+    /* معالج أخطاء عام — يسجل في sessionStorage */
+    window.addEventListener('error', function (e) {
+      try {
+        var log = JSON.parse(sessionStorage.getItem('ei_err_log') || '[]');
+        log.push({ t: new Date().toISOString(), msg: String(e.message).slice(0, 400), src: e.filename, line: e.lineno });
+        sessionStorage.setItem('ei_err_log', JSON.stringify(log.slice(-50)));
+      } catch (x) {}
+    });
+  </script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ════ الشريط الجانبي ════ -->
+  <aside class="sidebar" aria-label="التنقل الرئيسي">
+    <div class="sidebar__brand">
+      <img src="assets/logo-mark.svg" alt="" onerror="this.style.display='none'">
+      <div>
+        <div class="sidebar__brand-name">ابتكارات الشرق</div>
+        <div class="sidebar__brand-sub">EAST INNOVATIONS</div>
+      </div>
+    </div>
+
+    <button class="nav-btn active" data-view="dashboard"><i class="bi bi-speedometer2"></i> لوحة المعلومات</button>
+    <button class="nav-btn" data-view="calculator"><i class="bi bi-calculator"></i> الحاسبة وعرض السعر</button>
+    <button class="nav-btn" data-view="cuts"><i class="bi bi-rulers"></i> كشوف القص</button>
+    <button class="nav-btn" data-view="projects"><i class="bi bi-folder2-open"></i> المشاريع <span class="nav-badge" id="navProjectsCount">0</span></button>
+    <button class="nav-btn" data-view="glass"><i class="bi bi-box-seam"></i> مخزون الزجاج</button>
+    <button class="nav-btn" data-nav-external="Stock.html"><i class="bi bi-boxes"></i> مخزون العواد</button>
+    <button class="nav-btn" data-view="admin"><i class="bi bi-gear"></i> الإدارة والنسخ</button>
+
+    <div class="sidebar__foot">
+      سجل تجاري: 1010172883<br>
+      الرقم الضريبي: 300066273500003<br>
+      هاتف: 055 757 5418<br>
+      الإصدار 12.2
+    </div>
+  </aside>
+
+  <!-- ════ المحتوى ════ -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="topTitle">لوحة المعلومات</h1>
+        <div class="subtitle" id="topSubtitle">نظرة عامة على نشاطك</div>
+      </div>
+      <div class="topbar__actions">
+        <span class="auto-save-chip" id="autoSaveChip" hidden><i class="bi bi-check-circle-fill"></i> تم الحفظ</span>
+        <button class="btn btn--secondary btn--sm" id="newQuoteBtn"><i class="bi bi-plus-lg"></i> عرض جديد</button>
+      </div>
+    </div>
+
+    <!-- ──── لوحة المعلومات ──── -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label"><i class="bi bi-cash-stack"></i> إجمالي قيمة المشاريع</div>
+          <div class="value" id="dashTotalSales">0 <small>ر.س</small></div>
+          <div class="delta" id="dashSalesNote"></div>
+        </div>
+        <div class="stat-card stat-card--gold">
+          <div class="label"><i class="bi bi-wallet2"></i> المسدد من الدفعات</div>
+          <div class="value" id="dashPaid">0 <small>ر.س</small></div>
+          <div class="delta" id="dashPaidPct"></div>
+        </div>
+        <div class="stat-card stat-card--danger">
+          <div class="label"><i class="bi bi-hourglass-split"></i> مستحقات متبقية</div>
+          <div class="value" id="dashDue">0 <small>ر.س</small></div>
+          <div class="delta" id="dashDueNote"></div>
+        </div>
+        <div class="stat-card stat-card--info">
+          <div class="label"><i class="bi bi-folder"></i> المشاريع</div>
+          <div class="value" id="dashProjectsCount">0</div>
+          <div class="delta" id="dashProjectsNote"></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card__head">
+            <div>
+              <div class="card__title"><i class="bi bi-bar-chart-fill"></i> قيمة المشاريع المحفوظة شهرياً</div>
+              <div class="card__sub">آخر 6 أشهر — بحسب تاريخ حفظ المشروع</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><div class="bar-chart" id="dashChart"></div></div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card__head">
+              <div class="card__title"><i class="bi bi-exclamation-triangle-fill" style="color:var(--warning)"></i> تنبيهات المخزون</div>
+            </div>
+            <div id="dashAlerts"><p class="card__sub">لا توجد تنبيهات.</p></div>
+          </div>
+          <div class="card">
+            <div class="card__head">
+              <div class="card__title"><i class="bi bi-clock-history"></i> أحدث المشاريع</div>
+              <button class="btn btn--ghost btn--sm" data-view="projects">الكل</button>
+            </div>
+            <div id="dashRecent"><p class="card__sub">لا توجد مشاريع بعد.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──── الحاسبة ──── -->
+    <section class="view" id="view-calculator">
+      <div class="calc-layout">
+        <div>
+          <!-- بيانات العرض -->
+          <div class="card">
+            <div class="card__head">
+              <div class="card__title"><i class="bi bi-person-vcard"></i> بيانات العرض والعميل</div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field"><label for="clientName">اسم العميل</label><input class="form-control" id="clientName" type="text" placeholder="مثال: شركة البناء الحديث"></div>
+              <div class="form-field"><label for="offerNum">رقم العرض</label><input class="form-control" id="offerNum" type="text" placeholder="EI-2026-001"></div>
+              <div class="form-field"><label for="offerDate">التاريخ</label><input class="form-control" id="offerDate" type="date"></div>
+              <div class="form-field"><label for="repPhone">هاتف المندوب</label><input class="form-control" id="repPhone" type="tel" inputmode="tel" placeholder="05x xxx xxxx"></div>
+              <div class="form-field"><label for="ibanInput">IBAN (اختياري)</label><input class="form-control" id="ibanInput" type="text" placeholder="SA + 22 رقم"></div>
+            </div>
+          </div>
+
+          <!-- إضافة بند -->
+          <details class="card card--collapse" open>
+            <summary class="card__head card__head--summary">
+              <div class="card__title"><i class="bi bi-plus-square"></i> إضافة بند — تفصيل مصنع + قص</div>
+              <i class="bi bi-chevron-down card__chev"></i>
+            </summary>
+
+            <!-- اختيار النظام -->
+            <div id="sysSelector" class="hidden" style="margin-bottom:.9rem">
+              <label class="field-label">نوع النظام</label>
+              <div class="sys-grid" id="sysGrid"></div>
+            </div>
+
+            <!-- معاينة الرسم + التكلفة الفورية -->
+            <div id="livePanel" class="live-panel hidden">
+              <div class="win-preview" id="winPreview"></div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field" style="grid-column:1/-1">
+                <label for="itemDesc">وصف البند</label>
+                <div class="desc-combo">
+                  <input class="form-control" id="itemDesc" type="text" placeholder="مثال: توريد وتركيب نافذة سحاب بزجاج مزدوج">
+                  <button type="button" class="desc-combo__btn" id="descMenuBtn" title="اختر وصفاً جاهزاً"><i class="bi bi-chevron-down"></i></button>
+                  <div class="desc-combo__menu hidden" id="descMenu"></div>
+                </div>
+                <div class="form-hint">يُولَّد تلقائياً في وضع المصنع — ويمكنك تعديله، أو اضغط السهم لاختيار وصف جاهز مصنّف</div>
+              </div>
+            </div>
+
+            <div class="form-section"><i class="bi bi-rulers"></i> المقاسات والكمية</div>
+            <div class="form-grid">
+              <div class="form-field dim-field hidden"><label for="itemWidth">العرض (سم)</label><input class="form-control" id="itemWidth" type="number" inputmode="decimal" min="0" step="0.5"></div>
+              <div class="form-field dim-field hidden"><label for="itemHeight">الارتفاع (سم)</label><input class="form-control" id="itemHeight" type="number" inputmode="decimal" min="0" step="0.5"></div>
+              <div class="form-field"><label for="itemQty">الكمية</label><input class="form-control" id="itemQty" type="number" inputmode="numeric" min="1" value="1"></div>
+              <div class="form-field"><label for="itemArea">المساحة م² (إجمالي)</label><input class="form-control" id="itemArea" type="number" inputmode="decimal" min="0" step="0.01"></div>
+              <div class="form-field ws-field hidden"><label for="itemLeaves">عدد الضلف</label><input class="form-control" id="itemLeaves" type="number" min="1" max="6" value="2"></div>
+              <div class="form-field ws-field hidden"><label for="itemDivs">التقسيمات</label><input class="form-control" id="itemDivs" type="number" min="1" max="12" value="1"></div>
+              <div class="form-field ws-field hidden"><label for="itemDivDir">اتجاه التقسيم</label>
+                <select class="form-control" id="itemDivDir"><option value="V">عمودي</option><option value="H">أفقي</option></select>
+              </div>
+            </div>
+
+            <div class="form-section"><i class="bi bi-cash-coin"></i> التسعير</div>
+            <div class="form-grid">
+              <div class="form-field"><label for="itemPrice">سعر المتر² (ر.س)</label><input class="form-control" id="itemPrice" type="number" inputmode="decimal" min="0" step="1"></div>
+              <div class="form-field ws-field hidden"><label for="itemBarPrice">سعر العود الموحّد (ر.س)</label><input class="form-control" id="itemBarPrice" type="number" inputmode="decimal" min="0" step="1">
+                <div class="form-hint">عند إدخاله يُسعَّر البند بعدد الأعواد × سعر العود</div>
+              </div>
+            </div>
+
+            <details class="cost-panel cost-panel--inline ws-field hidden" id="profilePricesField">
+                <summary>
+                  <span class="cost-panel__icon"><i class="bi bi-calculator"></i></span>
+                  <span class="cost-panel__titles">
+                    <span class="cost-panel__title">تكلفة الأعواد حسب القطاع <small>(ر.س/عود)</small></span>
+                    <span class="cost-panel__sub">للتحليل فقط — لا يغيّر سعر البيع</span>
+                  </span>
+                </summary>
+                <div class="cost-panel__body">
+                  <div id="profilePricesGrid" class="cost-prices"></div>
+                  <div class="form-hint" style="margin-bottom:.8rem">كل قطاع له عوده وسعره — عود الضلفة غير عود الحلق ولا يُقصّان من نفس العود. تُحفظ الأسعار لكل نظام تلقائياً وتُستخدم في تحليل التكلفة وكشوف القص.</div>
+                  <div class="cost-panel__results">
+                    <div class="cost-panel__results-title"><i class="bi bi-graph-up-arrow"></i> النتائج الفورية للبند</div>
+                    <div class="live-cost" id="liveCost"></div>
+                  </div>
+                </div>
+            </details>
+
+            <div class="form-section ws-field hidden"><i class="bi bi-palette"></i> الزجاج والألوان</div>
+            <div class="form-grid">
+              <div class="form-field ws-field hidden"><label for="itemGlassType">نوع الزجاج</label>
+                <select class="form-control" id="itemGlassType">
+                  <option value="">— بدون تحديد —</option>
+                  <option>شفاف 6 مم</option>
+                  <option>سيكوريت 10 مم</option>
+                  <option>دبل جلاس 24 مم</option>
+                  <option>عاكس</option>
+                  <option>فروستد</option>
+                  <option>برونز</option>
+                  <option value="__custom">نوع آخر… (كتابة يدوية)</option>
+                </select>
+                <input class="form-control hidden" id="itemGlassTypeCustom" type="text" placeholder="اكتب نوع الزجاج…" style="margin-top:.35rem">
+              </div>
+              <div class="form-field ws-field hidden"><label for="itemColorOut">اللون الخارجي</label>
+                <select class="form-control" id="itemColorOut">
+                  <option value="">— بدون تحديد —</option>
+                  <option>أبيض</option>
+                  <option>أسود</option>
+                  <option>رمادي</option>
+                  <option>بني</option>
+                  <option>شامبين</option>
+                  <option>فضي</option>
+                  <option>خشبي</option>
+                  <option value="__custom">لون آخر… (كتابة يدوية)</option>
+                </select>
+                <input class="form-control hidden" id="itemColorOutCustom" type="text" placeholder="اكتب اللون الخارجي…" style="margin-top:.35rem">
+              </div>
+              <div class="form-field ws-field hidden"><label for="itemColorIn">اللون الداخلي</label>
+                <select class="form-control" id="itemColorIn">
+                  <option value="">— بدون تحديد —</option>
+                  <option>أبيض</option>
+                  <option>أسود</option>
+                  <option>رمادي</option>
+                  <option>بني</option>
+                  <option>شامبين</option>
+                  <option>فضي</option>
+                  <option>خشبي</option>
+                  <option value="__custom">لون آخر… (كتابة يدوية)</option>
+                </select>
+                <input class="form-control hidden" id="itemColorInCustom" type="text" placeholder="اكتب اللون الداخلي…" style="margin-top:.35rem">
+              </div>
+              <div class="form-field ws-field hidden" style="align-self:end">
+                <label class="switch" style="margin-bottom:.4rem">
+                  <input type="checkbox" id="itemGlassEnabled">
+                  <span class="track"></span>
+                  زجاج مزدوج عازل
+                </label>
+              </div>
+            </div>
+            <div class="form-warn hidden" id="dimWarn"></div>
+            <div class="row-actions mt-1">
+              <button class="btn btn--primary" id="addItemBtn"><i class="bi bi-plus-lg"></i> إضافة البند</button>
+              <button class="btn btn--gold" id="quickDimsBtn" title="أدخل أو الصق عدة مقاسات دفعة واحدة">مقاسات سريعة</button>
+              <button class="btn btn--ghost hidden" id="cancelEditBtn">إلغاء التعديل</button>
+              <span class="form-hint" id="priceSuggestion"></span>
+            </div>
+          </details>
+
+          <!-- جدول البنود -->
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__title"><i class="bi bi-table"></i> جدول البنود</div>
+                <div class="card__sub" id="itemsCountNote">لا توجد بنود بعد</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table table--cards" id="itemsTable">
+                <thead>
+                  <tr>
+                    <th>#</th><th style="min-width:220px">الوصف</th><th>الكمية</th><th>المساحة م²</th>
+                    <th>السعر</th><th>أعواد</th><th>الإجمالي</th><th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="itemsBody"></tbody>
+              </table>
+            </div>
+            <div class="totals-grid">
+              <div class="totals-card"><p>المجموع قبل الضريبة</p><strong id="tSubtotal">0.00 ر.س</strong></div>
+              <div class="totals-card"><p>الضريبة (15%)</p><strong id="tTax">0.00 ر.س</strong></div>
+              <div class="totals-card totals-card--primary"><p>الإجمالي شامل الضريبة</p><strong id="tGrand">0.00 ر.س</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- الشريط الجانبي للحاسبة -->
+        <aside class="calc-side">
+          <div class="side-total">
+            <div class="label">إجمالي العرض (شامل الضريبة)</div>
+            <div class="value" id="sideTotal">0 <small>ر.س</small></div>
+            <div class="row"><span>عدد البنود</span><strong id="sideCount">0</strong></div>
+            <div class="row"><span>إجمالي المساحة</span><strong id="sideArea">0 م²</strong></div>
+            <div class="row"><span>إجمالي الأعواد</span><strong id="sideBars">0</strong></div>
+          </div>
+          <div class="card">
+            <div class="card__title" style="margin-bottom:.7rem">إجراءات</div>
+            <div class="action-list">
+              <button class="btn btn--secondary" id="openInvoiceBtn">فاتورة</button>
+              <button class="btn btn--secondary" id="clientFileBtn">ملف فني للعميل</button>
+              <button class="btn btn--secondary" id="openCutsBtn">كشوف القص</button>
+              <button class="btn btn--secondary" id="waShareBtn">مشاركة واتساب</button>
+              <button class="btn btn--secondary" id="saveProjectBtn">حفظ كمشروع</button>
+              <button class="btn btn--danger-soft" id="clearWorkBtn">مسح الكل</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ──── كشوف القص ──── -->
+    <section class="view" id="view-cuts">
+
+      <!-- ترويسة الطباعة — تظهر فقط في الكشف المطبوع -->
+      <div class="cuts-print-header print-only">
+        <img src="assets/logo-full.png" alt="مصنع ابتكارات الشرق">
+        <div class="cph-title">
+          <div class="cph-doc">كشف تفاصيل القص</div>
+          <div class="cph-sub">مصنع ابتكارات الشرق — الرياض، اشبيليا، شارع النجاح</div>
+        </div>
+        <div class="cph-meta">
+          <div>المبيعات: 0535996656</div>
+          <div>التسويق: 0534757544</div>
+        </div>
+      </div>
+
+      <!-- تحليل تكلفة الأعواد — مربع مستقل -->
+      <details id="cutCostPanel" class="cost-panel hidden" open>
+        <summary>
+          <span class="cost-panel__icon"><i class="bi bi-calculator"></i></span>
+          <span class="cost-panel__titles">
+            <span class="cost-panel__title">تكلفة الأعواد حسب القطاع <small>(ر.س/عود)</small></span>
+            <span class="cost-panel__sub">للتحليل فقط — لا يغيّر سعر البيع</span>
+          </span>
+          <span id="costPanelBadge" class="chip chip--gold hidden"></span>
+        </summary>
+        <div class="cost-panel__body">
+          <p class="cost-panel__hint"><i class="bi bi-info-circle"></i> اكتب سعر العود لكل قطاع في كل نظام — عود الضلفة غير عود الحلق وسعره يختلف. تُحسب التكلفة فوراً دون تغيير أسعار البيع.</p>
+          <div class="cost-prices" id="costPrices"></div>
+          <div class="cost-panel__results">
+            <div class="cost-panel__results-title"><i class="bi bi-graph-up-arrow"></i> النتائج</div>
+            <div class="cost-stats" id="costStats"></div>
+            <div class="cost-target" id="costTarget"></div>
+          </div>
+        </div>
+      </details>
+
+      <div class="card">
+        <div class="card__head">
+          <div>
+            <div class="card__title"><i class="bi bi-rulers"></i> كشوف القص</div>
+            <div class="card__sub">تُحدَّث تلقائياً من بنود وضع «تفصيل مصنع» — هالك الشفرة 3 مم، عود 600 سم</div>
+          </div>
+          <div class="row-actions" style="align-items:flex-end">
+            <div class="form-field" style="min-width:130px">
+              <label for="cutBarPrice">سعر العود (ر.س) — لحساب التكلفة</label>
+              <input class="form-control" id="cutBarPrice" type="number" inputmode="decimal" min="0" step="1" placeholder="مثال: 95">
+            </div>
+            <button class="btn btn--gold" id="applyBarPriceBtn" title="يكتب هذا السعر في خانة سعر العود لكل بنود المصنع ويعيد تسعيرها">اعتماده سعراً للبنود</button>
+            <button class="btn btn--primary" id="printCutsBtn"><i class="bi bi-printer"></i> طباعة الكشف</button>
+          </div>
+        </div>
+        <div class="cut-summary" id="cutSummary"></div>
+        <div id="cutDetails"><p class="card__sub">لا توجد بنود مصنع بعد — أضف بنوداً من الحاسبة بوضع «تفصيل مصنع».</p></div>
+      </div>
+    </section>
+
+    <!-- ──── المشاريع ──── -->
+    <section class="view" id="view-projects">
+      <div class="card">
+        <div class="card__head">
+          <div>
+            <div class="card__title"><i class="bi bi-folder2-open"></i> المشاريع المحفوظة</div>
+            <div class="card__sub">احفظ العروض كمشاريع، تتبّع حالتها ودفعاتها</div>
+          </div>
+          <button class="btn btn--primary" id="saveProjectBtn2"><i class="bi bi-folder-plus"></i> حفظ العمل الحالي</button>
+        </div>
+        <div class="proj-toolbar">
+          <input class="form-control" id="projSearch" type="search" placeholder="بحث بالاسم أو العميل...">
+          <select class="form-control" id="projSort">
+            <option value="date_desc">الأحدث أولاً</option>
+            <option value="date_asc">الأقدم أولاً</option>
+            <option value="total_desc">الأعلى قيمة</option>
+            <option value="name_asc">الاسم (أ-ي)</option>
+          </select>
+          <select class="form-control" id="projFilter">
+            <option value="">كل الحالات</option>
+            <option value="active">قيد التنفيذ</option>
+            <option value="completed">مكتمل</option>
+            <option value="paid">مسدد</option>
+          </select>
+        </div>
+        <div id="projectsList"><p class="card__sub">لا توجد مشاريع محفوظة.</p></div>
+      </div>
+    </section>
+
+    <!-- ──── مخزون الزجاج ──── -->
+    <section class="view" id="view-glass">
+      <div class="stats-grid" style="margin-bottom:1rem">
+        <div class="stat-card"><div class="label"><i class="bi bi-box-seam"></i> إجمالي المخزون</div><div class="value" id="glassTotal">0 <small>م²</small></div></div>
+        <div class="stat-card stat-card--danger"><div class="label"><i class="bi bi-exclamation-triangle"></i> أصناف منخفضة</div><div class="value" id="glassLowCount">0</div></div>
+        <div class="stat-card stat-card--gold"><div class="label"><i class="bi bi-cash"></i> قيمة المخزون</div><div class="value" id="glassValue">0 <small>ر.س</small></div></div>
+      </div>
+      <div class="card">
+        <div class="card__head">
+          <div>
+            <div class="card__title"><i class="bi bi-box-seam"></i> مخزون الزجاج</div>
+            <div class="card__sub">الكميات بالمتر المربع — التعديل يُحفظ فوراً</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn--secondary btn--sm" id="printGlassBtn"><i class="bi bi-printer"></i> طباعة</button>
+            <button class="btn btn--secondary btn--sm" id="exportGlassBtn"><i class="bi bi-download"></i> تصدير</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="glassTable">
+            <thead><tr><th>الصنف</th><th>السماكة</th><th>المتوفر (م²)</th><th>حد التنبيه</th><th>سعر المتر</th><th>الحالة</th></tr></thead>
+            <tbody id="glassBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──── الإدارة ──── -->
+    <section class="view" id="view-admin">
+      <div class="dash-grid" style="margin-top:0">
+        <div class="stack">
+          <div class="card">
+            <div class="card__head"><div class="card__title"><i class="bi bi-upload"></i> تصدير البيانات</div></div>
+            <div class="form-grid">
+              <button class="btn btn--secondary" id="exportAllBtn"><i class="bi bi-archive"></i> نسخة احتياطية كاملة</button>
+              <button class="btn btn--secondary" id="exportProjectsBtn"><i class="bi bi-folder2-open"></i> المشاريع JSON</button>
+              <button class="btn btn--secondary" id="exportProjectsCSVBtn"><i class="bi bi-file-earmark-spreadsheet"></i> المشاريع CSV</button>
+              <button class="btn btn--secondary" id="exportGlassBtn2"><i class="bi bi-box-seam"></i> مخزون الزجاج</button>
+              <button class="btn btn--secondary" id="exportQuoteBtn"><i class="bi bi-download"></i> العرض الحالي</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card__head"><div class="card__title"><i class="bi bi-download"></i> استيراد البيانات</div></div>
+            <div class="form-grid">
+              <button class="btn btn--secondary" id="importReplaceBtn"><i class="bi bi-file-earmark-arrow-up"></i> استيراد (استبدال)</button>
+              <button class="btn btn--secondary" id="importMergeBtn"><i class="bi bi-layers"></i> استيراد ودمج</button>
+            </div>
+            <input type="file" id="importFile" class="hidden" accept=".json">
+            <div class="form-hint" style="margin-top:.5rem">يدعم النسخ الكاملة وملفات المشاريع والمخزون من النسخ السابقة</div>
+          </div>
+          <div class="card">
+            <div class="card__head"><div class="card__title"><i class="bi bi-sliders"></i> إعدادات الحساب</div></div>
+            <label class="switch">
+              <input type="checkbox" id="minAreaToggle">
+              <span class="track"></span>
+              الحد الأدنى للمساحة (1 م² لكل بند عند التسعير)
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__head"><div class="card__title"><i class="bi bi-hdd"></i> حالة التخزين</div></div>
+          <div class="list-row"><div class="grow"><div class="t1">المساحة المستخدمة</div></div><strong id="adminUsage">—</strong></div>
+          <div class="list-row"><div class="grow"><div class="t1">عدد المشاريع</div></div><strong id="adminProjects">0</strong></div>
+          <div class="list-row"><div class="grow"><div class="t1">بنود العرض الحالي</div></div><strong id="adminItems">0</strong></div>
+          <div class="list-row"><div class="grow"><div class="t1">نسبة الضريبة</div></div><strong>15%</strong></div>
+          <div class="action-list mt-1">
+            <button class="btn btn--danger-soft" id="clearStorageBtn"><i class="bi bi-trash3"></i> مسح كل البيانات المحفوظة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──── الفاتورة الرسمية ──── -->
+    <section class="view" id="view-invoice">
+      <div class="invoice-bar">
+        <button class="btn btn--ghost" id="invBackBtn"><i class="bi bi-arrow-right"></i> عودة</button>
+        <button class="btn btn--primary" id="invPrintBtn"><i class="bi bi-printer"></i> طباعة / PDF</button>
+        <button class="btn btn--secondary" id="invQuoteModeBtn"><i class="bi bi-collection"></i> تبديل: عرض مدمج</button>
+        <span class="hint">انقر على أي نص لتعديله قبل الطباعة</span>
+      </div>
+      <div class="invoice-paper" id="invoicePaper">
+        <div class="inv-head">
+          <div>
+            <img src="assets/logo-full.svg" alt="ابتكارات الشرق" style="height:52px;width:auto">
+            <div class="inv-brand-meta">سجل تجاري: 1010172883 | الرقم الضريبي: 300066273500003</div>
+          </div>
+          <div class="inv-meta">
+            <div><strong>رقم العرض:</strong> <span id="invNum" contenteditable="true">—</span></div>
+            <div><strong>التاريخ:</strong> <span id="invDate" contenteditable="true">—</span></div>
+            <div><strong>الهاتف:</strong> <span id="invPhone" contenteditable="true">—</span></div>
+          </div>
+        </div>
+        <div class="inv-client"><strong>العميل:</strong> <span id="invClient" contenteditable="true">—</span></div>
+        <table class="inv-table">
+          <thead><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>المساحة م²</th><th>السعر/م²</th><th>الإجمالي</th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+        <div class="inv-totals">
+          <div class="inv-totals-list">
+            <div><span>إجمالي المساحة:</span><strong id="invArea">0 م²</strong></div>
+            <div><span>المبلغ قبل الضريبة:</span><strong id="invSubtotal">0 ر.س</strong></div>
+            <div><span>ضريبة القيمة المضافة 15%:</span><strong id="invTax">0 ر.س</strong></div>
+          </div>
+          <div class="inv-grand"><span>الإجمالي النهائي</span><strong id="invGrand">0 ر.س</strong></div>
+        </div>
+        <div class="inv-notes">
+          <div class="title" contenteditable="true">مواد التشطيب والاكسسوارات</div>
+          <ul id="invNotesList">
+            <li contenteditable="true">لون الدهان بودر كوتد (حسب اختيار العميل).</li>
+            <li contenteditable="true">الزجاج HD جارديان (6 ملم شفاف + إسبيسر إيطالي + 6 ملم ملون حسب اختيار العميل).</li>
+            <li contenteditable="true">جميع الاكسسوارات إيطالي أصلي شركة (LAVAL) والكفرات (TOP).</li>
+            <li contenteditable="true">الربل (EPDM) والفرش ألفا والسيلكون GP ووكر ألماني.</li>
+            <li contenteditable="true">ضمان على جودة المواد والدهان وتسربات المياه لمدة 5 سنوات.</li>
+            <li contenteditable="true">مدة التنفيذ 60 يوم عمل من تاريخ تعميد التصاميم.</li>
+          </ul>
+          <div class="title" contenteditable="true">الدفعات</div>
+          <ul>
+            <li contenteditable="true">عند توقيع العقد 50%.</li>
+            <li contenteditable="true">عند تركيب الحلوق 25%.</li>
+            <li contenteditable="true">عند توريد الزجاج 25%.</li>
+          </ul>
+          <div id="invIbanRow" class="hidden" style="font-weight:700"><strong>IBAN:</strong> <span id="invIban">—</span></div>
+        </div>
+        <div class="inv-sign">
+          <div contenteditable="true">نتطلع أن ينال عرضنا موافقتكم</div>
+          <div contenteditable="true">وتقبلوا كامل الاحترام</div>
+        </div>
+        <div class="inv-foot" contenteditable="true">ابتكارات الشرق | EAST INNOVATIONS | هذا العرض صالح لمدة 30 يوماً</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- التنقل السفلي للجوال -->
+<nav class="mobile-nav" aria-label="تنقل الجوال">
+  <button class="active" data-view="dashboard"><i class="bi bi-speedometer2"></i> الرئيسية</button>
+  <button data-view="calculator"><i class="bi bi-calculator"></i> الحاسبة</button>
+  <button data-view="cuts"><i class="bi bi-rulers"></i> القص</button>
+  <button data-view="projects"><i class="bi bi-folder2-open"></i> المشاريع</button>
+  <button data-view="glass"><i class="bi bi-box-seam"></i> الزجاج</button>
+  <button type="button" id="mobileMoreBtn" aria-expanded="false" aria-controls="mobileMoreSheet"><i class="bi bi-three-dots"></i> المزيد</button>
+</nav>
+
+<div class="mobile-sheet" id="mobileMoreSheet" hidden>
+  <div class="mobile-sheet__panel" role="dialog" aria-label="خيارات إضافية">
+    <div class="mobile-sheet__head">
+      <strong>خيارات إضافية</strong>
+      <button type="button" class="btn btn--ghost btn--sm" id="mobileMoreClose" aria-label="إغلاق"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="mobile-sheet__list">
+      <button type="button" class="mobile-sheet__item" data-nav-external="Stock.html"><i class="bi bi-boxes"></i> مخزون العواد</button>
+      <button type="button" class="mobile-sheet__item" data-view="admin"><i class="bi bi-gear"></i> الإدارة والنسخ</button>
+      <button type="button" class="mobile-sheet__item" id="mobileBackupBtn"><i class="bi bi-archive"></i> نسخة احتياطية سريعة</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="descList">
+  <!-- سحاب -->
+  <option value="توريد وتركيب نافذة سحاب">
+  <option value="توريد وتركيب نافذة سحاب بزجاج شفاف 6مم">
+  <option value="توريد وتركيب نافذة سحاب بزجاج دبل جلاس 24مم">
+  <option value="توريد وتركيب نافذة سحاب بزجاج عاكس 6مم">
+  <option value="توريد وتركيب نافذة سحاب مسارين مع شبك ألومنيوم">
+  <option value="توريد وتركيب نافذة سحاب ثلاثية المسارات">
+  <option value="توريد وتركيب نافذة سحاب مع جوانات EPDM عازلة">
+  <!-- مفصلي -->
+  <option value="توريد وتركيب نافذة مفصلي">
+  <option value="توريد وتركيب نافذة مفصلي بركلوز 18مم بزجاج 6مم شفاف">
+  <option value="توريد وتركيب نافذة مفصلي بركلوز 24مم بزجاج دبل جلاس">
+  <option value="توريد وتركيب نافذة مفصلي ضلفة واحدة مع مقبض">
+  <option value="توريد وتركيب نافذة مفصلي ضلفتين مع قفل مركزي">
+  <option value="توريد وتركيب نافذة مفصلي علوية (Top Hung)">
+  <option value="توريد وتركيب نافذة مفصلي مع شبك ألومنيوم">
+  <!-- دفع خارجي -->
+  <option value="توريد وتركيب نافذة دفع خارجي">
+  <option value="توريد وتركيب نافذة دفع خارجي بركلوز 18مم">
+  <option value="توريد وتركيب نافذة دفع خارجي بزجاج سيكوريت 6مم">
+  <option value="توريد وتركيب نافذة دفع خارجي مع فردة علوية ثابتة">
+  <!-- ثابت -->
+  <option value="توريد وتركيب نافذة ثابت">
+  <option value="توريد وتركيب نافذة ثابت مع قالب">
+  <option value="توريد وتركيب نافذة ثابت بزجاج سيكوريت 10مم">
+  <option value="توريد وتركيب نافذة ثابت بزجاج دبل جلاس 24مم">
+  <option value="توريد وتركيب نافذة ثابت بزجاج عاكس">
+  <option value="توريد وتركيب نافذة ثابت مع تقسيمة رأسية">
+  <option value="توريد وتركيب نافذة ثابت مع تقسيمة أفقية">
+  <option value="توريد وتركيب نافذة ثابت مع تقسيمات متقاطعة">
+  <option value="توريد وتركيب نافذة ثابت فراميلس (بدون حلق ظاهر)">
+  <!-- مقسّم -->
+  <option value="توريد وتركيب نافذة مقسّمة ثابت + سحاب">
+  <option value="توريد وتركيب نافذة مقسّمة ثابت + مفصلي">
+  <option value="توريد وتركيب نافذة مقسّمة رأسياً بمقسّم واحد">
+  <option value="توريد وتركيب نافذة مقسّمة أفقياً بمقسّم واحد">
+  <option value="توريد وتركيب نافذة مقسّمة بتقسيمات متعددة حسب الرسم">
+  <!-- باب -->
+  <option value="توريد وتركيب باب ألومنيوم مفصلي ضلفة واحدة">
+  <option value="توريد وتركيب باب ألومنيوم مفصلي مزدوج ضلفتين">
+  <option value="توريد وتركيب باب ألومنيوم مفصلي بزجاج سيكوريت 10مم">
+  <option value="توريد وتركيب باب ألومنيوم مفصلي بزجاج دبل جلاس">
+  <option value="توريد وتركيب باب مروحة">
+  <option value="توريد وتركيب باب سحاب يدوي">
+  <option value="توريد وتركيب باب سحاب أوتوماتيك كامل مع موتور">
+  <option value="توريد وتركيب باب محوري (Pivot Door) بزجاج سيكوريت">
+  <option value="توريد وتركيب باب طوارئ ألومنيوم مع بار خروج">
+  <!-- ستراكشر -->
+  <option value="توريد وتركيب واجهة استراكشر">
+  <option value="توريد وتركيب واجهة استراكشر بزجاج سيكوريت 10مم">
+  <option value="توريد وتركيب واجهة استراكشر بزجاج دبل جلاس 24مم">
+  <option value="توريد وتركيب واجهة استراكشر بزجاج عاكس">
+  <option value="توريد وتركيب واجهة تيوب ألومنيوم بزجاج شفاف">
+  <option value="توريد وتركيب واجهة ألومنيوم كومبوست (ACP)">
+  <option value="توريد وتركيب لوحة ألومنيوم كومبوست خارجية">
+  <!-- كارتن وول -->
+  <option value="توريد وتركيب واجهة كارتن وول (Stick System)">
+  <option value="توريد وتركيب واجهة كارتن وول بزجاج دبل جلاس 24مم">
+  <option value="توريد وتركيب واجهة كارتن وول بزجاج عاكس خارجي شفاف داخلي">
+  <option value="توريد وتركيب واجهة كارتن وول بزجاج سيكوريت لاميناتيد">
+  <option value="توريد وتركيب واجهة كارتن وول Unitized System (وحدات مجمّعة)">
+  <option value="توريد وتركيب لوحات Spandrel زجاجية (أوباك) للواجهة">
+  <option value="توريد وتركيب موليون وترانسوم إضافي بالمتر الطولي">
+  <!-- درابزين -->
+  <option value="توريد وتركيب درابزين بلكونة بارتفاع 100سم">
+  <option value="توريد وتركيب درابزين بلكونة بزجاج سيكوريت 10مم">
+  <option value="توريد وتركيب درابزين سلّم بزجاج سيكوريت 10مم">
+  <option value="توريد وتركيب درابزين داخلي بارتفاع 90سم">
+  <option value="توريد وتركيب درابزين ستانلس مع زجاج">
+  <option value="توريد وتركيب كوبستا ألومنيوم فوق الجدار بالمتر الطولي">
+  <!-- شاور -->
+  <option value="توريد وتركيب شاور شفاف مفصلي بزجاج سيكوريت 8مم">
+  <option value="توريد وتركيب شاور شفاف مفصلي بزجاج سيكوريت 10مم">
+  <option value="توريد وتركيب شاور فروستد مفصلي">
+  <option value="توريد وتركيب شاور سحاب شفاف">
+  <option value="توريد وتركيب شاور نصف دائري سحاب">
+  <option value="توريد وتركيب جدار شاور ثابت بزجاج سيكوريت 10مم">
+  <!-- اسكاي لايت -->
+  <option value="توريد وتركيب اسكاي لايت ثابت بزجاج دبل جلاس">
+  <option value="توريد وتركيب اسكاي لايت بزجاج لاميناتيد (للسقف الأفقي)">
+  <option value="توريد وتركيب روف لايت (AOV) قابل للفتح مع موتور">
+  <option value="توريد وتركيب سقف زجاجي ثابت على إطار ألومنيوم">
+  <option value="توريد وتركيب بيرغولا ألومنيوم">
+  <!-- أعمال متفرقة -->
+  <option value="تركيب زجاج فقط (بدون إطار) بالمتر المربع">
+  <option value="توريد وتركيب فلاشيق ألومنيوم بالمتر الطولي">
+  <option value="توريد وتركيب باندر ألومنيوم بالمتر الطولي">
+  <option value="توريد وتركيب قناة تصريف مياه ألومنيوم">
+  <option value="توريد وتركيب غطاء عمود ألومنيوم">
+  <option value="توريد وتركيب لوڤر ألومنيوم (Louver) للتهوية">
+  <option value="استبدال زجاج مكسور مع حفظ الإطار">
+  <option value="استبدال جوانات وعوازل EPDM">
+  <option value="أعمال صيانة وإصلاح نوافذ ألومنيوم">
+  <!-- شائع في السوق السعودي -->
+  <option value="توريد وتركيب نافذة سحاب قطاع 10سم سماكة 1.4مم بزجاج دبل جلاس">
+  <option value="توريد وتركيب نافذة سحاب قطاع 12سم سماكة 2مم بزجاج دبل جلاس">
+  <option value="توريد وتركيب نافذة سحاب مع شتر ألومنيوم (رول) يدوي">
+  <option value="توريد وتركيب نافذة سحاب مع شتر ألومنيوم كهربائي بريموت">
+  <option value="توريد وتركيب نافذة قلاب مفصلي (Tilt & Turn) بزجاج دبل جلاس">
+  <option value="توريد وتركيب نافذة ألومنيوم ثيرمال بريك (عازل حراري) بزجاج دبل جلاس">
+  <option value="توريد وتركيب نافذة ألومنيوم دهان إلكتروستاتيك (بودرة) حسب اللون المعتمد">
+  <option value="توريد وتركيب نافذة بزجاج عاكس أزرق 6مم">
+  <option value="توريد وتركيب نافذة بزجاج دخاني (فُمي) 6مم">
+  <option value="توريد وتركيب نافذة بزجاج لاميناتيد أمان 6+6مم">
+  <option value="توريد وتركيب شبك حماية ألومنيوم للنوافذ">
+  <option value="توريد وتركيب باب ألومنيوم أكورديون (قابل للطي)">
+  <option value="توريد وتركيب باب ألومنيوم سحاب مخفي داخل الجدار">
+  <option value="توريد وتركيب باب ألومنيوم مع لوح سادة (بدون زجاج)">
+  <option value="توريد وتركيب باب شتر ألومنيوم رول للمحلات يدوي">
+  <option value="توريد وتركيب باب شتر ألومنيوم رول للمحلات كهربائي بموتور">
+  <option value="توريد وتركيب واجهة محل ألومنيوم مع باب سحاب وزجاج سيكوريت 12مم">
+  <option value="توريد وتركيب واجهة سبايدر جلاس بزجاج سيكوريت 12مم">
+  <option value="توريد وتركيب كلادينج ألومنيوم للواجهات بالمتر المربع شامل الهيكل">
+  <option value="توريد وتركيب قواطع ألومنيوم وزجاج داخلية للمكاتب">
+  <option value="توريد وتركيب أبجورات (شيش) ألومنيوم للنوافذ">
+  <option value="توريد وتركيب مظلة ألومنيوم لموقف سيارة">
+  <option value="توريد وتركيب شبابيك مطابقة لمواصفات SASO وكود البناء السعودي SBC">
+  <option value="فك نوافذ قديمة وتركيب نوافذ ألومنيوم جديدة (إحلال)">
+  <option value="توريد وتركيب عتبة (ويذر بار) ألومنيوم أسفل الأبواب">
+  <option value="توريد فقط — نوافذ ألومنيوم جاهزة للتركيب (تسليم موقع)">
+  <option value="تركيب فقط — أعمال ألومنيوم موردة من العميل">
+</datalist>
+
+<script src="assets/js/v2/engine.js?v=5"></script>
+<script src="assets/js/v2/helpers.js?v=1"></script>
+<script src="assets/js/v2/store.js?v=3"></script>
+<script src="assets/js/v2/app.js?v=21"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>

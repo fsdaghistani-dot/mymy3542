@@ -1,0 +1,432 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   THEME · تصميم جديد كامل  |  ابتكارات الشرق · East Innovations
+   ----------------------------------------------------------------------------
+   نظام تصميم حديث وذكي يُعاد بناؤه من الصفر فوق نفس البنية والمعرّفات.
+   لا يلمس HTML أو ID أو JavaScript — يُحمّل أخيراً ويفرض المظهر الجديد بالكامل.
+   النظام اللوني: أخضر زمرّدي عميق + ذهبي كهرماني + رمادي فحمي محايد + خلفية لؤلؤية.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* لوحة جديدة */
+  --t-green-900: #0c3a20;
+  --t-green-700: #155a32;
+  --t-green-600: #1b6e3c;
+  --t-green-500: #2e8b57;
+  --t-green-100: #e4f2e9;
+  --t-green-050: #f1f8f3;
+
+  --t-gold-600: #c8860c;
+  --t-gold-500: #e8a317;
+  --t-gold-400: #f4b73c;
+  --t-gold-100: #fdf0d6;
+
+  --t-ink: #16201a;          /* نص رئيسي */
+  --t-ink-2: #4a5a50;        /* نص ثانوي */
+  --t-ink-3: #7d8c83;        /* نص خافت */
+  --t-line: #e7ece8;         /* حدود ناعمة */
+  --t-line-2: #d8e0db;       /* حدود أوضح */
+  --t-surface: #ffffff;      /* أسطح البطاقات */
+  --t-bg: #eef2ef;           /* خلفية الصفحة */
+
+  --t-r-sm: 10px;
+  --t-r-md: 14px;
+  --t-r-lg: 18px;
+  --t-r-xl: 24px;
+
+  --t-sh-1: 0 1px 2px rgba(15, 40, 24, 0.05);
+  --t-sh-2: 0 4px 14px rgba(15, 40, 24, 0.07);
+  --t-sh-3: 0 12px 30px rgba(15, 40, 24, 0.10);
+  --t-sh-4: 0 24px 56px rgba(15, 40, 24, 0.16);
+  --t-ring: 0 0 0 3px rgba(27, 110, 60, 0.18);
+}
+
+/* ── خلفية الصفحة ─────────────────────────────────────────────────────────── */
+html, body {
+  background: #eef1ee !important;   /* خلفية محايدة هادئة ومرتّبة */
+  color: var(--t-ink) !important;
+}
+body { letter-spacing: -0.003em; }
+
+::selection { background: rgba(232, 163, 23, 0.28); }
+
+/* مساحات منظّمة ومضبوطة */
+.workspace { padding-top: 28px !important; padding-bottom: 44px !important; }
+.workspace-grid { gap: 20px !important; }
+
+/* ── الترويسة ─────────────────────────────────────────────────────────────── */
+.page-header {
+  background: linear-gradient(135deg, #15532f 0%, #0c3a20 100%) !important;
+  border-bottom: 1px solid rgba(244, 183, 60, 0.35) !important;
+  box-shadow: 0 8px 28px rgba(8, 30, 17, 0.18) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.page-header.scrolled { background: #0b3420 !important; }
+
+.page-header .nav-link {
+  color: rgba(255, 255, 255, 0.86) !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  font-weight: 600;
+}
+.page-header .nav-link:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #fff !important;
+}
+.page-header .nav-link.is-active {
+  background: rgba(244, 183, 60, 0.18) !important;
+  color: #ffdf9e !important;
+  border-color: rgba(244, 183, 60, 0.35) !important;
+}
+.page-header .header-actions-dropdown summary {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  border-radius: 10px !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+.auto-save-indicator {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 5px 13px;
+  color: rgba(255,255,255,0.92) !important;
+}
+
+/* ── عنوان مساحة العمل ────────────────────────────────────────────────────── */
+.workspace-toolbar { margin-bottom: 22px !important; }
+.workspace-toolbar h1 {
+  color: var(--t-green-700) !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+  letter-spacing: -0.02em;
+}
+.workspace-toolbar h1 small { color: var(--t-ink-2) !important; font-weight: 500; }
+
+/* ── البطاقات / اللوحات ───────────────────────────────────────────────────── */
+.panel, .panel--glass {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line-2) !important;
+  border-radius: var(--t-r-md) !important;
+  box-shadow: var(--t-sh-1) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 22px !important;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.panel::before { display: none !important; }
+.panel::after { display: none !important; }   /* بلا شريط لون — مظهر عملي مرتّب */
+.panel:hover {
+  transform: none !important;
+  box-shadow: var(--t-sh-2) !important;
+  border-color: #cdd6cf !important;
+}
+@media (max-width: 768px) { .panel, .panel--glass { padding: 16px !important; } }
+
+/* ── عناوين الأقسام ───────────────────────────────────────────────────────── */
+.section-heading {
+  margin-bottom: 18px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid var(--t-line) !important;   /* فصل واضح ومرتّب بين الأقسام */
+}
+.section-heading--compact { border-bottom: none !important; padding-bottom: 0 !important; }
+.section-heading h2 {
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+  color: var(--t-ink) !important;
+  letter-spacing: -0.01em;
+  position: relative;
+  padding-inline-start: 13px;
+}
+.section-heading h2::before {
+  content: "";
+  position: absolute; inset-inline-start: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 4px; height: 1em; border-radius: 2px;
+  background: var(--t-green-600);
+}
+.section-heading h2 i { color: var(--t-green-600) !important; }
+.section-tag {
+  display: inline-flex !important; align-items: center;
+  padding: 4px 13px !important;
+  background: var(--t-green-100) !important;
+  color: var(--t-green-700) !important;
+  border: 1px solid rgba(27, 110, 60, 0.18) !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.02em;
+}
+.section-divider { margin: 28px 0 !important; border-top: 1px solid var(--t-line) !important; }
+
+/* ── مؤشّر الخطوات ────────────────────────────────────────────────────────── */
+.flow-stepper {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-r-lg) !important;
+  box-shadow: var(--t-sh-1) !important;
+  padding: 14px 18px !important;
+  margin-bottom: 26px !important;
+}
+.flow-step {
+  color: var(--t-ink-3) !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+  transform: none !important;
+}
+.flow-step__num {
+  width: 30px !important; height: 30px !important;
+  background: var(--t-green-050) !important;
+  color: var(--t-green-600) !important;
+  border: 1px solid var(--t-line-2) !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
+}
+.flow-step.is-active {
+  background: var(--t-green-100) !important;
+  color: var(--t-green-700) !important;
+  box-shadow: inset 0 -3px 0 var(--t-gold-400) !important;
+}
+.flow-step.is-active .flow-step__num {
+  background: var(--t-green-600) !important;
+  color: #fff !important;
+  border-color: var(--t-green-600) !important;
+}
+.flow-step.is-done { color: var(--t-green-500) !important; }
+.flow-step__connector { background: var(--t-line-2) !important; }
+.flow-step.is-active + .flow-step__connector,
+.flow-step.is-done + .flow-step__connector {
+  background: linear-gradient(90deg, var(--t-green-600), var(--t-gold-400)) !important;
+}
+
+/* ── الأزرار ──────────────────────────────────────────────────────────────── */
+.button, .btn {
+  border-radius: 12px !important;
+  min-height: 46px !important;
+  font-weight: 700 !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease !important;
+}
+.button::after, .button::before { display: none !important; }
+
+.button--primary, .btn-primary {
+  background: var(--t-green-600) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.button--primary:hover, .btn-primary:hover {
+  background: var(--t-green-700) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.button--primary:active { transform: none !important; }
+
+.button--secondary, .btn-secondary, .btn-green {
+  background: var(--t-green-100) !important;
+  color: var(--t-green-700) !important;
+  border-color: transparent !important;
+}
+.button--secondary:hover, .btn-secondary:hover {
+  background: #d8ecdf !important; box-shadow: none !important;
+}
+.button--ghost, .btn-ghost {
+  background: var(--t-surface) !important;
+  border: 1.5px solid var(--t-line-2) !important;
+  color: var(--t-ink-2) !important;
+  border-radius: 12px !important;
+}
+.button--ghost:hover, .btn-ghost:hover {
+  background: #f3f6f3 !important; color: var(--t-ink) !important;
+  border-color: #c7d0c9 !important;
+}
+.button--danger, .btn-danger {
+  background: #fdecea !important; color: #c0392b !important;
+}
+
+/* زر «فاتورة جديدة» — كهرماني مميّز للإجراء الأساسي */
+.new-invoice-btn {
+  background: var(--t-gold-500) !important;
+  color: #2a1d04 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  border: none !important;
+  font-weight: 800 !important;
+}
+.new-invoice-btn:hover { background: var(--t-gold-600) !important; transform: none; box-shadow: none !important; }
+
+/* الزر الأساسي في الشريط الجانبي — حفظ وإصدار */
+.action-primary {
+  background: var(--t-green-600) !important;
+  color: #fff !important;
+  border-radius: 12px !important;
+  min-height: 50px !important;
+  box-shadow: none !important;
+  border: none !important;
+  font-weight: 800 !important;
+}
+.action-primary:hover { background: var(--t-green-700) !important; transform: none !important; box-shadow: none !important; }
+
+/* أزرار الإجراءات السريعة */
+.action-list__title { color: var(--t-ink-3) !important; }
+.action-list__btn {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line-2) !important;
+  border-radius: 12px !important;
+  color: var(--t-ink-2) !important;
+  min-height: 48px !important;
+  font-weight: 600 !important;
+}
+.action-list__btn:hover {
+  background: #f3f6f3 !important; color: var(--t-ink) !important; border-color: #c7d0c9 !important;
+}
+.action-list__btn--danger { color: #c0392b !important; }
+.action-list__btn--danger:hover { background: #fdecea !important; border-color: #e6a59d !important; }
+
+/* ── حقول الإدخال ─────────────────────────────────────────────────────────── */
+.form-control {
+  background: #f5f8f6 !important;
+  border: 1.5px solid var(--t-line-2) !important;
+  border-radius: 12px !important;
+  color: var(--t-ink) !important;
+  min-height: 48px !important;
+  padding: 0.8rem 1rem !important;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease !important;
+  transform: none !important;
+}
+.form-control:hover { border-color: #c7d0c9 !important; transform: none !important; }
+.form-control:focus {
+  background: #fff !important;
+  border-color: var(--t-green-600) !important;
+  box-shadow: var(--t-ring) !important;
+}
+.form-control::placeholder { color: var(--t-ink-3) !important; }
+.form-label { color: var(--t-ink-2) !important; font-weight: 600 !important; font-size: 0.82rem !important; }
+.form-grid { gap: 22px 18px !important; }
+
+.form-advanced summary {
+  background: #f3f6f3 !important;
+  border: 1px solid var(--t-line-2) !important;
+  border-radius: 12px !important;
+  color: var(--t-green-700) !important;
+  font-weight: 700 !important;
+}
+
+/* رقائق اختيار النظام */
+.sys-fast-btn, .sys-unit-btn, .template-btn {
+  background: var(--t-surface) !important;
+  border: 1.5px solid var(--t-line-2) !important;
+  border-radius: 11px !important;
+  color: var(--t-ink-2) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+.sys-fast-btn:hover, .sys-unit-btn:hover, .template-btn:hover {
+  transform: translateY(-1px) !important;
+  background: var(--t-green-050) !important;
+  border-color: var(--t-green-500) !important;
+  color: var(--t-green-700) !important;
+  box-shadow: none !important;
+}
+.sys-fast-btn.active, .sys-unit-btn.active {
+  background: var(--t-green-100) !important;
+  border-color: var(--t-green-600) !important;
+  color: var(--t-green-700) !important;
+  box-shadow: 0 2px 8px rgba(27,110,60,0.14) !important;
+  transform: none !important;
+}
+.sys-category__label { color: var(--t-ink-3) !important; font-weight: 700 !important; }
+.bead-btn {
+  border-radius: 9px !important; border: 1.5px solid var(--t-line-2) !important;
+  background: var(--t-surface) !important; color: var(--t-ink-2) !important;
+}
+.bead-btn.active { background: var(--t-green-100) !important; border-color: var(--t-green-600) !important; color: var(--t-green-700) !important; }
+
+/* مجموعات الإدخال */
+.add-item-card, .fast-row {
+  background: #fbfcfb !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-r-md) !important;
+  box-shadow: none !important;
+}
+.aic-group-label, .aic-label { color: var(--t-ink-2) !important; }
+.aic-computed-value, #fastAreaOut { color: var(--t-green-600) !important; }
+#fastTotalOut {
+  color: var(--t-gold-600) !important;
+  background: var(--t-gold-100) !important;
+  border-radius: 10px !important;
+}
+
+/* ── الشريط الجانبي للملخّص ───────────────────────────────────────────────── */
+.summary-panel { gap: 14px !important; }
+.summary-panel > div[style] {
+  border-radius: 16px !important;
+  border: 1px solid var(--t-line) !important;
+  box-shadow: var(--t-sh-1) !important;
+}
+#sidebarTotal { color: var(--t-green-700) !important; letter-spacing: -0.02em; }
+
+/* ── الجداول ──────────────────────────────────────────────────────────────── */
+.table-wrapper { border: 1px solid var(--t-line) !important; border-radius: var(--t-r-md) !important; overflow: hidden; }
+.table th {
+  background: #f3f6f3 !important;
+  color: var(--t-ink-2) !important;
+  border-bottom: 1px solid var(--t-line-2) !important;
+  padding: 14px 14px !important;
+  font-weight: 700 !important;
+}
+.table td { padding: 13px 14px !important; border-bottom: 1px solid var(--t-line) !important; color: var(--t-ink-2) !important; }
+.table tbody tr:hover td { background: var(--t-green-050) !important; }
+.table tbody tr:nth-child(even) td { background: rgba(27,110,60,0.018); }
+
+/* ── التنبيهات ────────────────────────────────────────────────────────────── */
+.alert { border-radius: 12px !important; border-inline-start-width: 3px !important; }
+
+/* ── النوافذ المنبثقة والحوارات ──────────────────────────────────────────── */
+.quick-add-modal, .confirmation-backdrop {
+  background: rgba(10, 28, 17, 0.55) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+.quick-add-modal__dialog, .confirmation-dialog {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-r-lg) !important;
+  box-shadow: var(--t-sh-4) !important;
+}
+.btn-confirm, .btn-cancel { border-radius: 11px !important; }
+.header-actions-dropdown__panel, #descDropdownList {
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-r-md) !important;
+  box-shadow: var(--t-sh-3) !important;
+}
+
+/* ── الرقائق والشارات والإشعارات ─────────────────────────────────────────── */
+.toast { border-radius: 14px !important; box-shadow: var(--t-sh-4) !important; }
+.cut-card { border: 1px solid var(--t-line) !important; border-radius: var(--t-r-md) !important; }
+.cut-card__header { background: linear-gradient(135deg, var(--t-green-600), var(--t-green-500)) !important; }
+
+/* ── بطاقات الإحصاء ───────────────────────────────────────────────────────── */
+.stat-hero, .stat-mini, .totals-card, .insight-card, .overview-card, .quote-card {
+  border-radius: var(--t-r-md) !important;
+  border: 1px solid var(--t-line) !important;
+}
+
+/* ── إمكانية الوصول وأهداف اللمس ─────────────────────────────────────────── */
+a:focus-visible, button:focus-visible, .form-control:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid rgba(244, 183, 60, 0.6) !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 768px) {
+  .button, .btn, .action-list__btn, .nav-link, .sys-fast-btn { min-height: 48px !important; }
+  .workspace { padding-left: 16px !important; padding-right: 16px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .button, .sys-fast-btn, .action-list__btn, .form-control { transition: none !important; }
+  .panel:hover { transform: none !important; }
+}
+
+/* تفاصيل القص: مخفية على الشاشة فقط — تبقى كاملة في الطباعة (نافذة الطباعة تبنى من البيانات مستقلة) */
+@media screen {
+  #cutResults { display: none !important; }
+}
